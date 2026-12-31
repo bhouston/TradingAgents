@@ -14,7 +14,9 @@ const METHODS = {
   risk_parity: "risk parity (equal risk contributions)",
 } as const;
 
-/** A weight as a result shows it: four decimals (the record keeps it unrounded). */
+/**
+ * A weight as a result shows it: four decimals (the record keeps it unrounded).
+ */
 const weight = (value: number) => Number(value.toFixed(4));
 
 export function optimizePortfolioTool() {

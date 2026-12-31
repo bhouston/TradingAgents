@@ -7,6 +7,7 @@
  * the end) and slicing (`closes[-20:]`, as in Python) and a fixed set of functions. Nothing is
  * executed: an expression can only combine the values it is given.
  */
+import type { int } from "@verifyscript/core";
 
 /** A number, or a series whose missing values (null) functions leave out and indexing reports. */
 export type Value = number | readonly (number | null)[];
@@ -356,7 +357,7 @@ function sampleVariance(xs: readonly number[]): number {
 function quantile(xs: readonly number[], q: number): number {
   const sorted = [...xs].sort((a, b) => a - b);
   const at = q * (sorted.length - 1);
-  const below = Math.floor(at);
+  const below: int = Math.floor(at);
   const low = sorted[below] as number;
   const high = sorted[Math.min(below + 1, sorted.length - 1)] as number;
   return low + (high - low) * (at - below);

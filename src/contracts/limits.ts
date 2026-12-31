@@ -10,7 +10,7 @@
  * windows, the observation window, formats, layout).
  */
 /** Requests to services: how long one may take. */
-export const REQUEST_MS = {
+export const REQUEST_MS = Object.freeze({
   tauric: 30_000,
   polymarket: 10_000,
   /** Yahoo, every request including its cookie set-up and the answer's body. */
@@ -26,13 +26,13 @@ export const REQUEST_MS = {
   updateStart: 30_000,
   /** A Bun runtime package downloaded to build a release. */
   runtimeDownload: 300_000,
-} as const;
+} as const);
 
 /** Bytes of one answer read from Tauric or Polymarket; a longer answer is the source being unavailable. */
 export const ANSWER_BYTES = 16_777_216;
 
 /** Model steps and their output. */
-export const MODEL = {
+export const MODEL = Object.freeze({
   /** Waits before retrying a step that failed before anything of it arrived. */
   retryMs: [1_000, 2_000],
   /** Output a main agent or sub-agent step may write: reasoning comes first, and the answer must still fit. */
@@ -49,10 +49,10 @@ export const MODEL = {
   fallbackContextWindow: 32_768,
   /** A request the model sends nothing on for this long has stalled (any stream activity counts). */
   stallMs: 600_000,
-} as const;
+} as const);
 
 /** Tool calls. */
-export const CALLS = {
+export const CALLS = Object.freeze({
   /** Calls of one step run at most this many at once, and a step may ask for at most so many. */
   atOnce: 4,
   perStep: 16,
@@ -82,10 +82,10 @@ export const CALLS = {
   seriesCandidates: 5,
   /** Instruments a search names. */
   instrumentMatches: 10,
-} as const;
+} as const);
 
 /** Fitting conversations into the context window. */
-export const CONTEXT = {
+export const CONTEXT = Object.freeze({
   /** Characters per token when estimating a request before the model has measured one. */
   charsPerToken: 2,
   /**
@@ -106,10 +106,10 @@ export const CONTEXT = {
   shortenSlackChars: 100,
   /** After the server says a request was too long, the share of the window the retry assumes. */
   retryWindowShare: 0.8,
-} as const;
+} as const);
 
 /** Memory: notes, recall and decisions. */
-export const MEMORY = {
+export const MEMORY = Object.freeze({
   noteChars: 300,
   /** A recorded decision's fields. */
   instrumentChars: 20,
@@ -130,10 +130,10 @@ export const MEMORY = {
   appendWaitMs: 10_000,
   /** How often a held memory file is tried again while waiting for it. */
   appendPollMs: 50,
-} as const;
+} as const);
 
 /** Copying sessions to Tauric. */
-export const SYNC = {
+export const SYNC = Object.freeze({
   /** Bytes sent in one append; a single line larger than this stops sync for the session. */
   chunkBytes: 1_000_000,
   retryMs: [2_000, 10_000, 60_000],
@@ -142,10 +142,10 @@ export const SYNC = {
   stopWaitMs: 5_000,
   /** Pages read to list the account's sessions; the newest of those are shown. */
   listedPages: 5,
-} as const;
+} as const);
 
 /** Recorded tool results (evidence) and how a session keeps them. */
-export const EVIDENCE = {
+export const EVIDENCE = Object.freeze({
   /** A record's payload above this many bytes of JSON stays on this computer: its record and preview sync. */
   recordBytes: 1_048_576,
   /** Payload bytes a session syncs; records past it stay on this computer too. */
@@ -154,10 +154,10 @@ export const EVIDENCE = {
   lineBytes: SYNC.chunkBytes - 4_096,
   /** The preview kept with a record, from its rendered text. */
   previewChars: 600,
-} as const;
+} as const);
 
 /** ChatGPT sign-in. */
-export const SIGN_IN = {
+export const SIGN_IN = Object.freeze({
   /** Renew when the access token has less than this left (seconds). */
   refreshMarginSeconds: 300,
   /** After OpenAI could not renew, the wait before trying again (seconds). */
@@ -173,43 +173,43 @@ export const SIGN_IN = {
   lockPollMs: 100,
   /** Time the browser's last answer has to be written before the sign-in's connections are closed. */
   callbackCloseMs: 1_000,
-} as const;
+} as const);
 
 /**
  * Keys: the fewest characters a stored key has, and the fewest a secret has to be scrubbed from text
  * (lower, as a caller outside the settings may pass a shorter one).
  */
-export const KEYS = { minChars: 8, scrubMinChars: 4 } as const;
+export const KEYS = Object.freeze({ minChars: 8, scrubMinChars: 4 } as const);
 
 /**
  * Evals: the judge's answer budget, and how much of a turn's tool results it reads: each result whole, as the
  * model read it (a figure it cannot see, it would call unsupported), all of them shared within a total that
  * holds a full analysis (about 150k tokens).
  */
-export const EVALS = {
+export const EVALS = Object.freeze({
   judgeOutputTokens: 8_192,
   judgeResultChars: CALLS.resultChars,
   judgeResultsChars: 600_000,
-} as const;
+} as const);
 
 /** A skill's bundled file is read when it is text of at most this many bytes. */
 export const SKILL_FILE_BYTES = 262_144;
 
 /** Agent files: the steps an agent may take when its file says none, and the most it may say. */
-export const AGENT_FILE_STEPS = { default: 15, max: 30 } as const;
+export const AGENT_FILE_STEPS = Object.freeze({ default: 15, max: 30 } as const);
 
 /** The check for a newer release: at most once a day, with a bounded answer. */
-export const UPDATES = {
+export const UPDATES = Object.freeze({
   checkEveryMs: 86_400_000,
   /** The latest release's description. */
   answerBytes: 1_048_576,
   /** The most `tradingagents update` downloads: the executable, and SHA256SUMS. */
   executableBytes: 536_870_912,
   sumsBytes: 65_536,
-} as const;
+} as const);
 
 /** The interactive app: how long a stopping turn has before a further Ctrl+C leaves without it. */
-export const APP = {
+export const APP = Object.freeze({
   leaveGraceMs: 2_000,
   /** How long after a setup step ends a paste is dropped: the rest of one that began with its Enter. */
   pasteQuietMs: 250,
@@ -219,15 +219,15 @@ export const APP = {
   clipboardTerminalBytes: 100_000,
   /** How long the platform's clipboard tool has to take the text. */
   clipboardToolMs: 2_000,
-} as const;
+} as const);
 
 /** Sessions: how many are listed, and the turns of a resumed one shown again. */
-export const SESSIONS = {
+export const SESSIONS = Object.freeze({
   listed: 50,
   replayTurns: 20,
   /** Bytes read of a session file to list it without reading it all. */
   headBytes: 8_192,
-} as const;
+} as const);
 
 // User-facing limits ---------------------------------------------------------------------------
 
@@ -265,17 +265,17 @@ export function questionReserve(limits: Limits): number {
 }
 
 /** Sector screens: a fiscal year this far from the sector's usual end is marked; years of lengths further apart are not compared. */
-export const SCREEN = { offCalendarDays: 183, lengthDays: 30 } as const;
+export const SCREEN = Object.freeze({ offCalendarDays: 183, lengthDays: 30 } as const);
 
 /** Portfolio tools: the most holdings one call takes, and how far weights may sum from 1 before a note says so. */
-export const PORTFOLIO = {
+export const PORTFOLIO = Object.freeze({
   holdings: 20,
   weightSumTolerance: 1e-9,
   /** A portfolio variance at or below this fraction of its holdings' own (weighted) variances is 0. */
   varianceTolerance: 1e-12,
   /** Efficient-frontier points one optimization gives at most. */
   frontierPoints: 10,
-} as const;
+} as const);
 
 /**
  * The portfolio optimizer's iterations: an active-set solve stops when no held weight's multiplier is
@@ -285,17 +285,17 @@ export const PORTFOLIO = {
  * tolerance of the spread of mean returns. Risk parity's shares of variance are equal within the share
  * tolerance.
  */
-export const OPTIMIZER = {
+export const OPTIMIZER = Object.freeze({
   activeSetIterations: 1_000,
   riskParitySweeps: 10_000,
   tolerance: 1e-13,
   searchSteps: 60,
   endTolerance: 1e-10,
   shareTolerance: 1e-8,
-} as const;
+} as const);
 
 /**
  * The indicators tool: indicators one call computes and the longest period it takes; per line, the
  * crossings of each kind and the last values its result lists (the rest is in its data).
  */
-export const INDICATORS = { perCall: 6, maxPeriod: 250, events: 10, tail: 10 } as const;
+export const INDICATORS = Object.freeze({ perCall: 6, maxPeriod: 250, events: 10, tail: 10 } as const);

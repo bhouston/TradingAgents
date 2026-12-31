@@ -29,7 +29,7 @@ export function withWeekday(date: string): string {
 
 /** Whether `date` is a YYYY-MM-DD day on the calendar, not only shaped like one (2026-02-31 is not). */
 export function isCalendarDate(date: string): boolean {
-  const ms = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(`${date}T00:00:00Z`) : Number.NaN;
+  const ms = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00Z`).getTime() : Number.NaN;
   return Number.isFinite(ms) && dayOf(new Date(ms)) === date;
 }
 
@@ -42,7 +42,7 @@ export function addDays(date: string, days: number): string {
 
 /** Whole days from `from` to `to`. */
 export function daysBetween(from: string, to: string): number {
-  return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
+  return (new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86_400_000;
 }
 
 /** The earlier of two dates; the bound a caller gave never moves later. */
@@ -54,5 +54,5 @@ export function earlierDate(a: string | undefined, b: string | undefined): strin
 
 /** Milliseconds of an ISO date or instant (a date is its midnight, UTC). */
 export function msOf(value: string): number {
-  return Date.parse(value.length === 10 ? `${value}T00:00:00Z` : value);
+  return new Date(value.length === 10 ? `${value}T00:00:00Z` : value).getTime();
 }

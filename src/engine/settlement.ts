@@ -6,6 +6,7 @@
  * horizon. The benchmark's sessions are the calendar; the entry is the first session close after
  * the decision was made, the exit the close that many sessions later, and only final closes count.
  */
+import type { int } from "@verifyscript/core";
 import { addDays, daysBetween, msOf } from "../contracts/index.js";
 import { MEMORY } from "../contracts/limits.js";
 
@@ -139,11 +140,12 @@ function closeOf(date: string): number {
   }).format(winter);
   // 21:00 UTC is 16:00 in New York in winter and 17:00 in summer.
   const close = hour === "16" ? winter : winter - 3_600_000;
-  return closesEarly(date) ? close - 3 * 3_600_000 : close;
+  const [year, month, day] = date.split("-").map(Number) as [number, number, number];
+  return closesEarly(year, month, day) ? close - 3 * 3_600_000 : close;
 }
 
-function closesEarly(date: string): boolean {
-  const [year, month, day] = date.split("-").map(Number) as [number, number, number];
+/** Whether the exchange closes early on a day that it trades. */
+function closesEarly(year: int, month: int, day: int): boolean {
   if ((month === 7 && day === 3) || (month === 12 && day === 24)) return true;
   if (month !== 11) return false;
   // Thanksgiving is the fourth Thursday of November; the next day closes early.

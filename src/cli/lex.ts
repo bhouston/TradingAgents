@@ -20,7 +20,9 @@ const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
  * least as long and nothing else on the line.
  */
 export function fenceAfter(open: string | undefined, line: string): string | undefined {
-  const [, run, rest = ""] = FENCE.exec(line) ?? [];
+  const match = FENCE.exec(line);
+  const run = match?.[1];
+  const rest = match?.[2] ?? "";
   if (open) return run && run[0] === open[0] && run.length >= open.length && !rest.trim() ? undefined : open;
   return run && !(run[0] === "`" && rest.includes("`")) ? run : undefined;
 }

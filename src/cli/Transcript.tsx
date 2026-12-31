@@ -7,6 +7,7 @@
  * itself in the scrollback. A streaming answer's final parts go to the scrollback as they are written,
  * so the live region holds only what may still change.
  */
+import type { int } from "@verifyscript/core";
 import { Box, Static, Text, useWindowSize } from "ink";
 import { useEffect, useState } from "react";
 import stringWidth from "string-width";
@@ -436,7 +437,7 @@ function runningLine(
 }
 
 /** A time worth showing on a running row: from a second on. */
-function runningFor(startedAt: number, now: number): string {
+function runningFor(startedAt: int, now: int): string {
   const ms = now - startedAt;
   return ms >= 1_000 ? shortDuration(ms) : "";
 }

@@ -27,6 +27,7 @@ import {
 } from "../contracts/index.js";
 import type { Limits } from "../contracts/limits.js";
 import { CALLS, questionReserve } from "../contracts/limits.js";
+import type { FinishReason } from "../contracts/model.js";
 import { type Writer, writersOf } from "../tools/evidence.js";
 import type { EvidenceStore } from "../tools/evidence-store.js";
 import { defineTool, type Tool, type ToolContext, ToolRefusalError, ToolRegistry } from "../tools/index.js";
@@ -515,7 +516,9 @@ export class TurnRuntime {
 }
 
 /** Why a run that ended wrote no report: cut at the output limit, out of time at the wall, or empty. */
-function noReportReason(outcome: AgentOutcome): "run.noReportCut" | "run.noReportTime" | "run.noReportEmpty" {
+function noReportReason(outcome: {
+  finish?: FinishReason;
+}): "run.noReportCut" | "run.noReportTime" | "run.noReportEmpty" {
   if (outcome.finish === "length") return "run.noReportCut";
   if (outcome.finish === undefined) return "run.noReportTime";
   return "run.noReportEmpty";

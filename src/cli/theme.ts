@@ -7,6 +7,7 @@
  * text keeps the terminal's own foreground.
  */
 
+import type { int } from "@verifyscript/core";
 import type { ChalkInstance } from "chalk";
 import { agentHue, HUE_ANGLES, type HueName } from "../contracts/agent-hues.js";
 
@@ -33,7 +34,7 @@ const PLAN: Record<Background, string> = { dark: "#db9618", light: "#9c6a0f", un
 
 /** The terminal's colours and background from the environment it was started in. */
 export function themeFrom(env: NodeJS.ProcessEnv): Theme {
-  const colours = colourLevel(env);
+  const colours = colourLevel({ NO_COLOR: env.NO_COLOR, TERM: env.TERM, COLORTERM: env.COLORTERM });
   const index = backgroundIndex(env.COLORFGBG);
   const background = classify(index);
   const accent = colours === "none" ? undefined : colours === "16" ? "green" : ACCENT[background];
@@ -45,7 +46,11 @@ export function themeFrom(env: NodeJS.ProcessEnv): Theme {
   return { colours, background, accent, plan, ...(shade ? { shade } : {}), unicode };
 }
 
-function colourLevel(env: NodeJS.ProcessEnv): ColourLevel {
+function colourLevel(env: {
+  readonly NO_COLOR: string | undefined;
+  readonly TERM: string | undefined;
+  readonly COLORTERM: string | undefined;
+}): ColourLevel {
   if (env.NO_COLOR !== undefined && env.NO_COLOR !== "") return "none";
   if (env.TERM === "dumb") return "none";
   if (env.COLORTERM === "truecolor" || env.COLORTERM === "24bit") return "truecolor";
@@ -55,7 +60,9 @@ function colourLevel(env: NodeJS.ProcessEnv): ColourLevel {
 
 /** The background's palette index from `COLORFGBG` ("fg;bg", or "fg;x;bg"): the last field, 0-255. */
 function backgroundIndex(colorfgbg: string | undefined): number | undefined {
-  const last = colorfgbg?.split(";").at(-1);
+  if (colorfgbg === undefined) return undefined;
+  const fields = colorfgbg.split(";");
+  const last = fields[fields.length - 1];
   if (last === undefined || !/^\d+$/.test(last)) return undefined;
   const index = Number(last);
   return index <= 255 ? index : undefined;
@@ -65,9 +72,11 @@ function backgroundIndex(colorfgbg: string | undefined): number | undefined {
  * The palette colour as RGB, where it can be trusted: black, the greys and white of the 16 named colours
  * (the coloured ones are themed too freely to guess), and the fixed cube and grey ramp above them.
  */
-function rgbOf(index: number): [number, number, number] | undefined {
-  const named: Record<number, number> = { 0: 0, 7: 229, 8: 127, 15: 255 };
-  if (index < 16) return named[index] === undefined ? undefined : [named[index], named[index], named[index]];
+function rgbOf(index: int): [number, number, number] | undefined {
+  if (index < 16) {
+    const named = index === 0 ? 0 : index === 7 ? 229 : index === 8 ? 127 : index === 15 ? 255 : undefined;
+    return named === undefined ? undefined : [named, named, named];
+  }
   if (index >= 232) {
     const level = 8 + 10 * (index - 232);
     return [level, level, level];
@@ -78,11 +87,12 @@ function rgbOf(index: number): [number, number, number] | undefined {
 }
 
 /** Dark or light: 7 and 9-15 are light among the 16 (the convention terminals follow), else by brightness. */
-function classify(index: number | undefined): Background {
+function classify(index: int | undefined): Background {
   if (index === undefined) return "unknown";
   if (index < 16) return index === 7 || index >= 9 ? "light" : "dark";
-  const [r, g, b] = rgbOf(index) ?? [0, 0, 0];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 127.5 ? "light" : "dark";
+  const rgb = rgbOf(index);
+  if (rgb === undefined) return "dark";
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] > 127.5 ? "light" : "dark";
 }
 
 /** The background blended 12% toward white when dark, 4% toward black when light. */

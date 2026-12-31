@@ -6,6 +6,7 @@
  * Ctrl+A/E/U/K act on the cursor's line. The app keeps this state in a ref, so keys that arrive faster
  * than the screen redraws each see the effect of the one before.
  */
+import type { int } from "@verifyscript/core";
 import wrapAnsi from "wrap-ansi";
 import { printable } from "../contracts/index.js";
 
@@ -116,10 +117,11 @@ export function insertText(state: LineState, text: string): LineState {
  * is already on the first or last line (the caller's history takes the key).
  */
 export function moveLine(state: LineState, direction: "up" | "down"): LineState | undefined {
-  const { value, cursor } = state;
+  const { value } = state;
+  const cursor: int = state.cursor;
   const start = lineStart(value, cursor);
   const column = cursor - start;
-  let target: number;
+  let target: int;
   if (direction === "up") {
     if (start === 0) return undefined;
     const above = lineStart(value, start - 1);
@@ -135,12 +137,13 @@ export function moveLine(state: LineState, direction: "up" | "down"): LineState 
 }
 
 /** Where the line holding `cursor` starts. */
-function lineStart(value: string, cursor: number): number {
+function lineStart(value: string, cursor: int): int {
   return cursor === 0 ? 0 : value.lastIndexOf("\n", cursor - 1) + 1;
 }
 
 /** Whether `index` falls between the two halves of a surrogate pair. */
-function isLowSurrogate(value: string, index: number): boolean {
+function isLowSurrogate(value: string, index: int): boolean {
+  if (index <= 0 || index >= value.length) return false;
   const unit = value.charCodeAt(index);
   const before = value.charCodeAt(index - 1);
   return unit >= 0xdc00 && unit <= 0xdfff && before >= 0xd800 && before <= 0xdbff;
@@ -152,14 +155,16 @@ function isLowSurrogate(value: string, index: number): boolean {
 function before(value: string, cursor: number): number {
   if (cursor === 0) return 0;
   const low = value.charCodeAt(cursor - 1);
-  const high = value.charCodeAt(cursor - 2);
+  const high = cursor > 1 ? value.charCodeAt(cursor - 2) : 0;
   return low >= 0xdc00 && low <= 0xdfff && high >= 0xd800 && high <= 0xdbff ? 2 : 1;
 }
 
 /** Units in the code point at `cursor`: 0 at the end. */
 function after(value: string, cursor: number): number {
-  const point = value.codePointAt(cursor);
-  return point === undefined ? 0 : point > 0xffff ? 2 : 1;
+  if (cursor >= value.length) return 0;
+  const high = value.charCodeAt(cursor);
+  const low = cursor + 1 < value.length ? value.charCodeAt(cursor + 1) : 0;
+  return high >= 0xd800 && high <= 0xdbff && low >= 0xdc00 && low <= 0xdfff ? 2 : 1;
 }
 
 type EditorRow = { before: string; cursor?: string; after: string };

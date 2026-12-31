@@ -308,19 +308,27 @@ function drawdown(
   closes: readonly number[],
 ): { depth: number; peak: string; trough: string; recovered: string | null } | null {
   let peak = 0;
-  let worst = { depth: 0, peak: 0, trough: 0 };
-  closes.forEach((close, i) => {
+  let depth = 0;
+  let top = 0;
+  let trough = 0;
+  for (let i = 0; i < closes.length; i++) {
+    const close = closes[i] as number;
     if (close > (closes[peak] as number)) peak = i;
-    const depth = close / (closes[peak] as number) - 1;
-    if (depth < worst.depth) worst = { depth, peak, trough: i };
-  });
-  if (worst.depth >= 0) return null;
-  const level = closes[worst.peak] as number;
-  const back = closes.findIndex((close, i) => i > worst.trough && close >= level);
+    const fall = close / (closes[peak] as number) - 1;
+    if (fall < depth) {
+      depth = fall;
+      top = peak;
+      trough = i;
+    }
+  }
+  if (depth >= 0) return null;
+  const level = closes[top] as number;
+  const low = trough;
+  const back = closes.findIndex((close, i) => i > low && close >= level);
   return {
-    depth: worst.depth,
-    peak: dates[worst.peak] as string,
-    trough: dates[worst.trough] as string,
+    depth,
+    peak: dates[top] as string,
+    trough: dates[trough] as string,
     recovered: back < 0 ? null : (dates[back] as string),
   };
 }
@@ -335,7 +343,7 @@ function deviation(values: readonly number[]): number {
 }
 
 function days(from: string, to: string): number {
-  return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000;
+  return (new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86_400_000;
 }
 
 function iso(date: Date): string {

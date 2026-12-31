@@ -216,7 +216,7 @@ function resumed(state: TranscriptState, isMain: boolean, run: string): Transcri
 
 /** An envelope's time in milliseconds, when it has one. */
 function timeOf(ts: string): number | undefined {
-  const ms = Date.parse(ts);
+  const ms = new Date(ts).getTime();
   return Number.isFinite(ms) ? ms : undefined;
 }
 
@@ -440,7 +440,7 @@ function noteCited(citations: TranscriptState["citations"], text: string): Trans
 }
 
 /** The live text as Markdown that renders on its own: inside the code block it continues, if any. */
-export function liveMarkdown(live: TranscriptState["live"]): string {
+export function liveMarkdown(live: { readonly text: string; readonly fence?: string }): string {
   return live.fence ? `${live.fence}\n${live.text}` : live.text;
 }
 

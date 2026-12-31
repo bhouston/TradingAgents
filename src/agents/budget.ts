@@ -10,6 +10,7 @@
  * conversation stays valid.
  */
 
+import type { NonNegativeInteger } from "@verifyscript/core";
 import { AGENT_TOOL, type Message, type ToolSpec, withoutReplay } from "../contracts/index.js";
 import { CONTEXT } from "../contracts/limits.js";
 
@@ -29,7 +30,11 @@ export function requestChars(
  * since count at CONTEXT.charsPerToken and characters removed since (results set aside) at
  * CONTEXT.savedCharsPerToken, so neither is understated.
  */
-export function estimateTokens(chars: number, maxOutputTokens: number, last?: Measured): number {
+export function estimateTokens(
+  chars: NonNegativeInteger,
+  maxOutputTokens: NonNegativeInteger,
+  last?: Measured,
+): number {
   const change = last ? chars - last.chars : 0;
   const input = last
     ? last.inputTokens +

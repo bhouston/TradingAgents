@@ -8,6 +8,7 @@
  * parameters; this module imports nothing.
  * Style: no em-dash and no middle dot.
  */
+import type { NonNegativeInteger } from "@verifyscript/core";
 
 /** A cap's name as a limit is called. */
 const CAP_WORDS: Record<string, string> = {
@@ -29,6 +30,174 @@ const KEY_PURPOSE = "AI and data";
 function getOne(): string {
   return `Get one at ${SIGN_UP_URL}`;
 }
+
+// Messages with a condition or a count, named so that each can carry a contract.
+
+const chatgptNoModel = ({ email, wanted, models }: { email: string; wanted?: string; models: string[] }) =>
+  `Signed in as ${email}, but ${wanted ? `the plan does not offer ${wanted}` : "the plan lists no models"}. Models: ${models.join(", ") || "none"}`;
+
+const chatgptUsing = ({
+  email,
+  name,
+  id,
+  path,
+  models,
+  app,
+}: {
+  email: string;
+  name: string;
+  id: string;
+  path: string;
+  models: string[];
+  app: string;
+}) =>
+  `Signed in as ${email}. Using ${name} (${id}) from your plan (${path}).${
+    models.some((other) => other !== id)
+      ? `\nOther models: ${models.filter((other) => other !== id).join(", ")}; choose one with: ${app} login chatgpt <model>`
+      : ""
+  }`;
+
+const appSessionNote = ({ ago, turns }: { ago: string; turns: number }) =>
+  `${ago}, ${turns} ${turns === 1 ? "turn" : "turns"}`;
+
+const setupLevels = ({ least, most }: { least: string; most: string }) =>
+  least === most ? `reasoning ${least}` : `reasoning ${least} to ${most}`;
+
+const formPickHint = ({
+  separator,
+  filter,
+  deletes,
+  esc,
+}: {
+  separator: string;
+  filter: boolean;
+  deletes: boolean;
+  esc: string;
+}) =>
+  [
+    "up/down choose",
+    ...(filter ? ["type to filter"] : []),
+    "enter select",
+    ...(deletes ? ["ctrl+d delete"] : []),
+    `esc ${esc}`,
+  ].join(separator);
+
+const formFiltering = ({ query, separator, esc }: { query: string; separator: string; esc: string }) =>
+  [`matching "${query}"`, "enter select", `esc ${esc}`].join(separator);
+
+const formQuestionHint = ({ count, separator, esc }: { count: number; separator: string; esc: string }) =>
+  [
+    "up/down choose",
+    count > 1 ? `1-${count} pick` : "1 pick",
+    "type on the last row",
+    "enter select",
+    `esc ${esc}`,
+  ].join(separator);
+
+/** Said after a long think, by how long it has gone on. */
+const appThinkingLong = ({ seconds }: { seconds: number }) =>
+  seconds >= 45
+    ? "deep in thought"
+    : seconds >= 30
+      ? "thinking some more"
+      : seconds >= 20
+        ? "thinking more"
+        : "still thinking";
+
+const appLinesAbove = ({ count }: { count: number }) => `… ${count} ${count === 1 ? "line" : "lines"} above`;
+
+const appToolCount = ({ count }: { count: number }) => `${count} tool${count === 1 ? "" : "s"}`;
+
+const appUncovered = ({ count }: { count: number }) =>
+  `${count} character${count === 1 ? "" : "s"} (in a script such as Chinese) ${count === 1 ? "has" : "have"} no embedded font and show${count === 1 ? "s" : ""} as ${count === 1 ? "an empty box" : "empty boxes"}.`;
+
+const appAgentsRunning = ({ count }: { count: number }) => `Running ${count} agents`;
+
+const appAgentsFinished = ({ count }: { count: number }) => `${count} agents finished`;
+
+const appAgentsStopped = ({ count }: { count: number }) => `${count} agents stopped`;
+
+const agentFilesShadows = ({ path, name, other }: { path: string; name: string; other: string }) =>
+  `${path} is used for ${name} in place of ${other === "built-in" ? "the built-in one" : other}`;
+
+const runSummarized = ({ turns, kept }: { turns: number; kept: number }) =>
+  `Summarized ${turns === 1 ? "1 earlier turn" : `${turns} earlier turns`} to stay within the model's context${kept ? "; the latest turn is kept as it was" : ""}.`;
+
+const modelCreditsSpent = ({ resets }: { resets?: string }) =>
+  `Your Tauric AI credits for today are spent${resets ? `; they reset at ${resets}` : ""}.`;
+
+const syncCopyDamaged = ({ id, line }: { id: string; line: number }) =>
+  `Session ${id} in your Tauric account is not one this version can read (${line ? `line ${line}` : "its last line is incomplete"}). Nothing was kept.`;
+
+const signinNotCompleted = ({ code }: { code?: string }) =>
+  `ChatGPT sign-in was not completed${code ? ` (${code})` : ""}.`;
+
+const sessionRouteUnusable = ({ was, reason, now }: { was: string; reason: string; now?: string }) =>
+  `the session ran on ${was}, which cannot be used now${reason ? ` (${reason})` : ""}${now ? `; it continues on ${now}` : ""}`;
+
+const toolPlan = ({ count }: { count: number }) => `plan: ${count} steps`;
+
+const toolAsked = ({ count }: { count: number }) =>
+  count === 1 ? "asked 1 question" : `asked ${count} questions`;
+
+const toolRecalled = ({ entries }: { entries: number }) => `${entries} past entries`;
+
+const toolBars = ({
+  count,
+  through,
+  interval = "daily",
+}: {
+  count: number;
+  through: string;
+  interval?: string;
+}) => `${count} ${interval} bars to ${through}`;
+
+const toolRates = ({ count, through }: { count: number; through: string }) =>
+  `${count} reference rates to ${through}`;
+
+const toolMarket = ({ count }: { count?: number }) =>
+  count === undefined ? "snapshot" : `${count} row${count === 1 ? "" : "s"}`;
+
+const toolInstruments = ({ count }: { count: number }) => `${count} instrument${count === 1 ? "" : "s"}`;
+
+const toolStatement = ({ count }: { count: number }) => `${count} period${count === 1 ? "" : "s"}`;
+
+const toolFilings = ({ count }: { count: number }) => `${count} filing${count === 1 ? "" : "s"}`;
+
+const toolArticles = ({ count, more }: { count: number; more: boolean }) =>
+  `${count} article${count === 1 ? "" : "s"}${more ? " (more exist)" : ""}`;
+
+const toolCorporateActions = ({ count }: { count: number }) =>
+  `${count} corporate action${count === 1 ? "" : "s"}`;
+
+const toolTauricView = ({ written }: { written?: string }) =>
+  `Tauric AI's synthesis${written ? `, written ${written}` : ""}`;
+
+const toolHolders = ({ count, quarter }: { count: number; quarter: string }) =>
+  `${count} holders, quarter ending ${quarter}`;
+
+const toolInsider = ({ count, more }: { count: number; more: boolean }) =>
+  `${count} transaction${count === 1 ? "" : "s"}${more ? " (more exist)" : ""}`;
+
+const toolSeriesCandidates = ({ count }: { count: number }) => `${count} candidate series`;
+
+const toolSeries = ({ count, latest }: { count: number; latest: string }) => `${count} periods to ${latest}`;
+
+const toolMarkets = ({ count }: { count: number }) => (count ? `${count} open markets` : "no open markets");
+
+const callInvalid = ({
+  source,
+  detail,
+  candidates,
+}: {
+  source: string;
+  detail: string;
+  candidates?: string;
+}) =>
+  `${source} cannot answer this request as asked: ${detail}${candidates ? ` Candidates: ${candidates}.` : ""}`;
+
+const callQuota = ({ source, until }: { source: string; until?: string }) =>
+  `${source} is out of quota${until ? ` until ${until}` : ""}; this is not a fact about the market.`;
 
 const catalog = {
   // Command line
@@ -132,28 +301,8 @@ event odds from Polymarket; the rest is not available.
 `,
 
   // ChatGPT sign-in commands
-  "chatgpt.noModel": ({ email, wanted, models }: { email: string; wanted?: string; models: string[] }) =>
-    `Signed in as ${email}, but ${wanted ? `the plan does not offer ${wanted}` : "the plan lists no models"}. Models: ${models.join(", ") || "none"}`,
-  "chatgpt.using": ({
-    email,
-    name,
-    id,
-    path,
-    models,
-    app,
-  }: {
-    email: string;
-    name: string;
-    id: string;
-    path: string;
-    models: string[];
-    app: string;
-  }) =>
-    `Signed in as ${email}. Using ${name} (${id}) from your plan (${path}).${
-      models.some((other) => other !== id)
-        ? `\nOther models: ${models.filter((other) => other !== id).join(", ")}; choose one with: ${app} login chatgpt <model>`
-        : ""
-    }`,
+  "chatgpt.noModel": chatgptNoModel,
+  "chatgpt.using": chatgptUsing,
   "chatgpt.notSignedIn": () => "Not signed in to ChatGPT.",
   "chatgpt.signedOut": () => "Signed out of ChatGPT.",
   "chatgpt.signedOutUnconfirmed": () =>
@@ -234,8 +383,7 @@ event odds from Polymarket; the rest is not available.
   "app.deleted.account": () => "Deleted the session from your Tauric account.",
   "app.deleted.accountPending": () =>
     "Your account's copy of the session is deleted when Tauric can be reached.",
-  "app.sessionNote": ({ ago, turns }: { ago: string; turns: number }) =>
-    `${ago}, ${turns} ${turns === 1 ? "turn" : "turns"}`,
+  "app.sessionNote": appSessionNote,
   "app.sessionInAccount": ({ ago }: { ago: string }) => `${ago}, in your Tauric account`,
   "app.copiedFromAccount": () => "Copied the session from your Tauric account.",
   "app.whatsNew": ({ version, item }: { version: string; item: string }) => `New in ${version}: ${item}`,
@@ -265,8 +413,7 @@ event odds from Polymarket; the rest is not available.
   "setup.connect": () => "Connect",
   "setup.context": ({ tokens: count }: { tokens: number }) => `${tokens(count)} context`,
   "setup.cost": ({ input, output }: { input: number; output: number }) => `$${input}/$${output} per M tokens`,
-  "setup.levels": ({ least, most }: { least: string; most: string }) =>
-    least === most ? `reasoning ${least}` : `reasoning ${least} to ${most}`,
+  "setup.levels": setupLevels,
   "setup.providerDefault": () => "default",
   "setup.keyFor": ({ provider }: { provider: string }) =>
     `${provider} API key (stored on this computer only)`,
@@ -300,35 +447,10 @@ event odds from Polymarket; the rest is not available.
   "setup.modelSaved": ({ model }: { model: string }) =>
     `Using ${model} from the next question, in this session and new ones.`,
   // A setup step's key row, its fields joined by the separator.
-  "form.pickHint": ({
-    separator,
-    filter,
-    deletes,
-    esc,
-  }: {
-    separator: string;
-    filter: boolean;
-    deletes: boolean;
-    esc: string;
-  }) =>
-    [
-      "up/down choose",
-      ...(filter ? ["type to filter"] : []),
-      "enter select",
-      ...(deletes ? ["ctrl+d delete"] : []),
-      `esc ${esc}`,
-    ].join(separator),
-  "form.filtering": ({ query, separator, esc }: { query: string; separator: string; esc: string }) =>
-    [`matching "${query}"`, "enter select", `esc ${esc}`].join(separator),
+  "form.pickHint": formPickHint,
+  "form.filtering": formFiltering,
   "form.fieldHint": ({ separator }: { separator: string }) => ["enter continue", "esc back"].join(separator),
-  "form.questionHint": ({ count, separator, esc }: { count: number; separator: string; esc: string }) =>
-    [
-      "up/down choose",
-      count > 1 ? `1-${count} pick` : "1 pick",
-      "type on the last row",
-      "enter select",
-      `esc ${esc}`,
-    ].join(separator),
+  "form.questionHint": formQuestionHint,
   /** The last row of each question the agent asks: an answer of one's own. */
   "ask.own": () => "Type something…",
   "form.noMatch": ({ query }: { query: string }) => `nothing matches "${query}"`,
@@ -359,17 +481,9 @@ event odds from Polymarket; the rest is not available.
   "app.phaseReconnecting": () => "Reconnecting…",
   /** Which retry of a model step is pending, as the status row and an agent's row say it. */
   "app.retryOf": ({ attempt, of }: { attempt: number; of: number }) => `retry ${attempt} of ${of}`,
-  /** Said after a long think, by how long it has gone on. */
-  "app.thinkingLong": ({ seconds }: { seconds: number }) =>
-    seconds >= 45
-      ? "deep in thought"
-      : seconds >= 30
-        ? "thinking some more"
-        : seconds >= 20
-          ? "thinking more"
-          : "still thinking",
-  "app.linesAbove": ({ count }: { count: number }) => `… ${count} ${count === 1 ? "line" : "lines"} above`,
-  "app.toolCount": ({ count }: { count: number }) => `${count} tool${count === 1 ? "" : "s"}`,
+  "app.thinkingLong": appThinkingLong,
+  "app.linesAbove": appLinesAbove,
+  "app.toolCount": appToolCount,
   /** A step's data calls folded into one row: "Fetched 3 datasets", "1 failed". */
   /** "Fetched 4 from Tauric and Yahoo": how many, from the sources that answered in order of first use. */
   "app.fetched": ({ count, sources = [] }: { count: number; sources?: readonly string[] }) =>
@@ -390,8 +504,7 @@ event odds from Polymarket; the rest is not available.
     reason: string;
     what: "transcript" | "report";
   }) => `Could not write the ${what} to ${path} (${reason}).`,
-  "app.uncovered": ({ count }: { count: number }) =>
-    `${count} character${count === 1 ? "" : "s"} (in a script such as Chinese) ${count === 1 ? "has" : "have"} no embedded font and show${count === 1 ? "s" : ""} as ${count === 1 ? "an empty box" : "empty boxes"}.`,
+  "app.uncovered": appUncovered,
   "app.noReport": () => "No answer to export yet: the report is made from the last answer.",
   "app.exportWhat": () => "Export what?",
   "app.exportPdf": () => "PDF report",
@@ -412,9 +525,9 @@ event odds from Polymarket; the rest is not available.
     "The last answer is too long to copy through the terminal: /export md writes it to a file.",
   "app.copyUnsupported": () =>
     "This terminal does not let programs set the clipboard: /export md writes the answer to a file.",
-  "app.agentsRunning": ({ count }: { count: number }) => `Running ${count} agents`,
-  "app.agentsFinished": ({ count }: { count: number }) => `${count} agents finished`,
-  "app.agentsStopped": ({ count }: { count: number }) => `${count} agents stopped`,
+  "app.agentsRunning": appAgentsRunning,
+  "app.agentsFinished": appAgentsFinished,
+  "app.agentsStopped": appAgentsStopped,
   "app.agentStopped": () => "stopped",
   /** Under a finished sub-agent's row: what it did, "7 tool uses | 41s". */
   "app.someTool": () => "tool",
@@ -479,8 +592,7 @@ event odds from Polymarket; the rest is not available.
   "agentFiles.skipped": ({ path, problem }: { path: string; problem: string }) =>
     `${path} is not used: ${problem}`,
   "agentFiles.warning": ({ path, problem }: { path: string; problem: string }) => `${path}: ${problem}`,
-  "agentFiles.shadows": ({ path, name, other }: { path: string; name: string; other: string }) =>
-    `${path} is used for ${name} in place of ${other === "built-in" ? "the built-in one" : other}`,
+  "agentFiles.shadows": agentFilesShadows,
   "agentFiles.modelReserved": ({ path }: { path: string }) =>
     `${path}: model is ignored; the agent runs on the session's model`,
   "limits.noSuchAgent": ({ name, agents }: { name: string; agents: string }) =>
@@ -506,8 +618,7 @@ event odds from Polymarket; the rest is not available.
   "run.decisionNotSaved": ({ reason }: { reason: string }) => `The decision could not be saved (${reason}).`,
   "run.summaryFailed": ({ reason }: { reason: string }) =>
     `Earlier turns could not be summarized (${reason}); older results are set aside instead.`,
-  "run.summarized": ({ turns, kept }: { turns: number; kept: number }) =>
-    `Summarized ${turns === 1 ? "1 earlier turn" : `${turns} earlier turns`} to stay within the model's context${kept ? "; the latest turn is kept as it was" : ""}.`,
+  "run.summarized": runSummarized,
   "run.memoryUnreadable": ({ name, reason }: { name: string; reason: string }) =>
     `The memory file ${name} cannot be read (${reason}).`,
 
@@ -516,8 +627,7 @@ event odds from Polymarket; the rest is not available.
     `${provider} refused the key (${said}). Store a new key with /login. Get one at ${url}`,
   "model.noCredit": ({ provider, said }: { provider: string; said: string }) =>
     `${provider} says the account has no credit left (${said}). Add credit with ${provider}, then ask again.`,
-  "model.creditsSpent": ({ resets }: { resets?: string }) =>
-    `Your Tauric AI credits for today are spent${resets ? `; they reset at ${resets}` : ""}.`,
+  "model.creditsSpent": modelCreditsSpent,
   "model.windowAssumedPlan": ({ tokens }: { tokens: string }) =>
     `The plan model's context window is not reported, so ${tokens} tokens is assumed; set providers.chatgpt.contextWindow in the config to use more.`,
   "model.windowAssumed": ({ tokens, provider }: { tokens: string; provider: string }) =>
@@ -564,8 +674,7 @@ event odds from Polymarket; the rest is not available.
     `Your Tauric account's sessions could not be listed (${reason}); these are the ones on this computer.`,
   "sync.copyIncomplete": ({ id, got, size }: { id: string; got: number; size: number }) =>
     `Session ${id} could not be copied from your Tauric account: ${got} of its ${size} bytes came back. Nothing was kept; try again.`,
-  "sync.copyDamaged": ({ id, line }: { id: string; line: number }) =>
-    `Session ${id} in your Tauric account is not one this version can read (${line ? `line ${line}` : "its last line is incomplete"}). Nothing was kept.`,
+  "sync.copyDamaged": syncCopyDamaged,
   "sync.paused": ({ reason }: { reason: string }) =>
     `Session sync paused for this session: Tauric's copy differs from this file (${reason}). Both are kept.`,
   "sync.refused": ({ reason }: { reason: string }) =>
@@ -602,8 +711,7 @@ event odds from Polymarket; the rest is not available.
   "signin.notThatAddress": () => "That is not the address this sign-in ends on; paste the whole address.",
   "signin.cannotListen": ({ reason }: { reason: string }) =>
     `Signing in with ChatGPT needs to listen on this machine, and it cannot (${reason}).`,
-  "signin.notCompleted": ({ code }: { code?: string }) =>
-    `ChatGPT sign-in was not completed${code ? ` (${code})` : ""}.`,
+  "signin.notCompleted": signinNotCompleted,
   "signin.notRegistered": ({ app, product }: { app: string; product: string }) =>
     `ChatGPT sign-in did not register ${product}; run \`${app} logout chatgpt\`, then sign in again.`,
   "signin.otherAccount": ({ email, app }: { email?: string; app: string }) =>
@@ -645,8 +753,7 @@ event odds from Polymarket; the rest is not available.
     `the model's provider is not one of ${providers}`,
   "config.unknownProviderBlock": ({ path, providers }: { path: string; providers: string }) =>
     `${path}: providers holds a block for a provider that is not one of ${providers}`,
-  "session.routeUnusable": ({ was, reason, now }: { was: string; reason: string; now?: string }) =>
-    `the session ran on ${was}, which cannot be used now${reason ? ` (${reason})` : ""}${now ? `; it continues on ${now}` : ""}`,
+  "session.routeUnusable": sessionRouteUnusable,
   "session.signedOut": ({ app }: { app: string }) => `not signed in to ChatGPT: ${app} login chatgpt`,
   "session.changedWhileOpening": () => "the session changed while it was being opened; open it again",
   "config.noKey": ({ provider, vars, app }: { provider: string; vars: string; app: string }) =>
@@ -744,9 +851,8 @@ event odds from Polymarket; the rest is not available.
   "tool.skill": ({ name }: { name: string }) => `skill ${name}`,
   "tool.skillLoaded": ({ name }: { name: string }) =>
     `The ${name} skill was loaded earlier in this turn; its method is above.`,
-  "tool.plan": ({ count }: { count: number }) => `plan: ${count} steps`,
-  "tool.asked": ({ count }: { count: number }) =>
-    count === 1 ? "asked 1 question" : `asked ${count} questions`,
+  "tool.plan": toolPlan,
+  "tool.asked": toolAsked,
   "tool.askedAlready": () =>
     "The questions already asked this turn are the ones shown; put everything to ask in one call.",
   "tool.askShown": () => "The questions are shown to the user; their reply comes as their next message.",
@@ -773,58 +879,41 @@ event odds from Polymarket; the rest is not available.
   "tool.decision": ({ rating, instrument }: { rating: string; instrument: string }) =>
     `decision ${rating} ${instrument}`,
   // A call's result in a few words, beside its label (which names what was asked): only what came back.
-  "tool.recalled": ({ entries }: { entries: number }) => `${entries} past entries`,
+  "tool.recalled": toolRecalled,
   "tool.notRun": () => "not run (too many calls in one step)",
   "tool.notRunAtLimit": () => "not run (limit reached)",
   "tool.quoteClose": ({ date }: { date: string }) => `(close ${date})`,
-  "tool.bars": ({
-    count,
-    through,
-    interval = "daily",
-  }: {
-    count: number;
-    through: string;
-    interval?: string;
-  }) => `${count} ${interval} bars to ${through}`,
-  "tool.rates": ({ count, through }: { count: number; through: string }) =>
-    `${count} reference rates to ${through}`,
-  "tool.market": ({ count }: { count?: number }) =>
-    count === undefined ? "snapshot" : `${count} row${count === 1 ? "" : "s"}`,
-  "tool.instruments": ({ count }: { count: number }) => `${count} instrument${count === 1 ? "" : "s"}`,
-  "tool.statement": ({ count }: { count: number }) => `${count} period${count === 1 ? "" : "s"}`,
-  "tool.filings": ({ count }: { count: number }) => `${count} filing${count === 1 ? "" : "s"}`,
+  "tool.bars": toolBars,
+  "tool.rates": toolRates,
+  "tool.market": toolMarket,
+  "tool.instruments": toolInstruments,
+  "tool.statement": toolStatement,
+  "tool.filings": toolFilings,
   "tool.section": ({ state }: { state: string }) => `no text (${state})`,
   "tool.sectionPart": ({ chars }: { chars: number }) => `${chars.toLocaleString("en-US")} characters`,
-  "tool.articles": ({ count, more }: { count: number; more: boolean }) =>
-    `${count} article${count === 1 ? "" : "s"}${more ? " (more exist)" : ""}`,
+  "tool.articles": toolArticles,
   "tool.profile": ({ sector }: { sector?: string }) => sector ?? "profile",
-  "tool.corporateActions": ({ count }: { count: number }) =>
-    `${count} corporate action${count === 1 ? "" : "s"}`,
+  "tool.corporateActions": toolCorporateActions,
   "tool.comps": ({ count }: { count: number }) => `${count} peers compared`,
-  "tool.tauricView": ({ written }: { written?: string }) =>
-    `Tauric AI's synthesis${written ? `, written ${written}` : ""}`,
+  "tool.tauricView": toolTauricView,
   "tool.estimates": () => "consensus and calendar",
-  "tool.holders": ({ count, quarter }: { count: number; quarter: string }) =>
-    `${count} holders, quarter ending ${quarter}`,
-  "tool.insider": ({ count, more }: { count: number; more: boolean }) =>
-    `${count} transaction${count === 1 ? "" : "s"}${more ? " (more exist)" : ""}`,
+  "tool.holders": toolHolders,
+  "tool.insider": toolInsider,
   "tool.technicals": ({ through }: { through: string }) => `through ${through}`,
-  "tool.seriesCandidates": ({ count }: { count: number }) => `${count} candidate series`,
+  "tool.seriesCandidates": toolSeriesCandidates,
   "tool.seriesEmpty": () => "no periods",
-  "tool.series": ({ count, latest }: { count: number; latest: string }) => `${count} periods to ${latest}`,
-  "tool.markets": ({ count }: { count: number }) => (count ? `${count} open markets` : "no open markets"),
+  "tool.series": toolSeries,
+  "tool.markets": toolMarkets,
 
   // Tool calls
   "call.cancelled": () => "The call was cancelled.",
   "call.failed": ({ tool, reason }: { tool: string; reason: string }) => `${tool} failed: ${reason}`,
   "call.noData": ({ source, detail }: { source: string; detail: string }) =>
     `${source} has no data for this request: ${detail}`,
-  "call.invalid": ({ source, detail, candidates }: { source: string; detail: string; candidates?: string }) =>
-    `${source} cannot answer this request as asked: ${detail}${candidates ? ` Candidates: ${candidates}.` : ""}`,
+  "call.invalid": callInvalid,
   "call.unsupported": ({ source, detail }: { source: string; detail: string }) =>
     `${source} does not cover this request (${detail}); this is not a fact about the market.`,
-  "call.quota": ({ source, until }: { source: string; until?: string }) =>
-    `${source} is out of quota${until ? ` until ${until}` : ""}; this is not a fact about the market.`,
+  "call.quota": callQuota,
   "call.rateLimited": ({ source }: { source: string }) =>
     `${source} is rate limiting requests; this is not a fact about the market. Try again later or use another tool.`,
   "call.credentials": ({ source }: { source: string }) =>
@@ -852,7 +941,7 @@ export function formatBytes(bytes: number): string {
 }
 
 /** A length of time as people read it: "41s", "8m 41s", "1h 2m". */
-function duration(ms: number): string {
+function duration(ms: NonNegativeInteger): string {
   const seconds = Math.round(ms / 1_000);
   if (seconds < 60) return `${seconds}s`;
   const minutes = Math.floor(seconds / 60);
@@ -861,7 +950,7 @@ function duration(ms: number): string {
 }
 
 /** A token count as people read it: "850", "12.4k", "296k", "1.2M". */
-function tokens(count: number): string {
+function tokens(count: NonNegativeInteger): string {
   if (count < 1_000) return String(count);
   if (count < 100_000) return `${(count / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
   if (count < 1_000_000) return `${Math.round(count / 1_000)}k`;

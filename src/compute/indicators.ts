@@ -44,7 +44,12 @@ export type Bars = {
   closes: readonly number[];
 };
 /** Bars with the high and low of every session, which the range indicators need. */
-type Ranged = Omit<Bars, "highs" | "lows"> & { highs: readonly number[]; lows: readonly number[] };
+type Ranged = {
+  dates: readonly string[];
+  highs: readonly number[];
+  lows: readonly number[];
+  closes: readonly number[];
+};
 
 /** A value per session, null where there is none. */
 export type Values = (number | null)[];
@@ -229,12 +234,13 @@ function bollinger(
  * The true range of each session after the first (Wilder, 1978): the largest of its high less its low
  * and the distances of each from the prior close.
  */
-function trueRange(bars: Ranged, i: number): number {
-  const { highs, lows, closes } = bars;
-  const high = highs[i] as number;
-  const low = lows[i] as number;
-  const prior = closes[i - 1] as number;
+function trueRange(high: number, low: number, prior: number): number {
   return Math.max(high - low, Math.abs(high - prior), Math.abs(low - prior));
+}
+
+/** The true range of session `i`, counted from 0. */
+function rangeAt(bars: Ranged, i: number): number {
+  return trueRange(bars.highs[i] as number, bars.lows[i] as number, bars.closes[i - 1] as number);
 }
 
 /**
@@ -245,11 +251,11 @@ function atr(bars: Ranged, n: number): Values {
   const out: Values = bars.closes.map(() => null);
   if (bars.closes.length <= n) return out;
   let level = 0;
-  for (let i = 1; i <= n; i++) level += trueRange(bars, i);
+  for (let i = 1; i <= n; i++) level += rangeAt(bars, i);
   level /= n;
   out[n] = level;
   for (let i = n + 1; i < bars.closes.length; i++) {
-    level = (level * (n - 1) + trueRange(bars, i)) / n;
+    level = (level * (n - 1) + rangeAt(bars, i)) / n;
     out[i] = level;
   }
   return out;
@@ -277,7 +283,7 @@ function adx(bars: Ranged, n: number): { plus: Values; minus: Values; adx: Value
     const fall = (lows[i - 1] as number) - (lows[i] as number);
     const upMove = rise > 0 && rise > fall ? rise : 0;
     const downMove = fall > 0 && fall > rise ? fall : 0;
-    const tr = trueRange(bars, i);
+    const tr = rangeAt(bars, i);
     if (i < n) {
       up += upMove;
       down += downMove;

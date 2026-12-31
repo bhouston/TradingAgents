@@ -12,6 +12,7 @@
  */
 export type PickerOption = { id: string; label: string; detail?: string; note?: string; group?: string };
 
+import type { int } from "@verifyscript/core";
 import { ranked } from "../match.js";
 
 export type PickerState = {
@@ -136,10 +137,17 @@ export function pickerKey(
 function within(state: PickerState): PickerState {
   const count = matchingOptions(state).length;
   const selected = Math.max(0, Math.min(state.selected, count - 1));
-  let offset = Math.min(state.offset, selected);
-  if (selected >= offset + PICKER_ROWS) offset = selected - PICKER_ROWS + 1;
-  offset = Math.max(0, Math.min(offset, Math.max(0, count - PICKER_ROWS)));
-  return { ...state, selected, offset };
+  return { ...state, selected, offset: offsetFor(count, selected, state.offset) };
+}
+
+/**
+ * The first of `count` matches to show with `selected` in view: `offset` when it already holds it, else
+ * moved just enough.
+ */
+function offsetFor(count: int, selected: int, offset: int): number {
+  let first = Math.min(offset, selected);
+  if (selected >= first + PICKER_ROWS) first = selected - PICKER_ROWS + 1;
+  return Math.max(0, Math.min(first, Math.max(0, count - PICKER_ROWS)));
 }
 
 /** Text with no control character in it (a key such as Tab or Delete is not text to filter by). */

@@ -18,12 +18,12 @@ export const HUE_ANGLES = {
 export type HueName = keyof typeof HUE_ANGLES;
 
 /** A built-in agent's hue; an agent of the user's own has none and takes the accent. */
-export const AGENT_HUES = {
+export const AGENT_HUES = Object.freeze({
   equity: "blue",
   macro: "teal",
   quant: "green",
   risk: "rose",
-} as const satisfies Record<string, HueName>;
+} as const satisfies Record<string, HueName>);
 
 /** The hue of agent `name` (its name as the catalog has it, "equity"), if it is a built-in one. */
 export function agentHue(name: string): HueName | undefined {

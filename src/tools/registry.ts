@@ -5,6 +5,7 @@
  * failures turned into text the model can act on, and output kept within a budget.
  */
 
+import type { int } from "@verifyscript/core";
 import { z } from "zod";
 import type { JsonValue, Preview, ToolCall, ToolSpec } from "../contracts/index.js";
 import { errorText, message, printable } from "../contracts/index.js";
@@ -290,9 +291,9 @@ export class ToolRegistry {
 const NO_DATA = z.never();
 
 /** The text within `budget` characters, the note about the cut included. */
-function bounded(text: string, budget: number): { output: string; chars: number; truncated: boolean } {
+function bounded(text: string, budget: int): { output: string; chars: number; truncated: boolean } {
   if (text.length <= budget) return { output: text, chars: text.length, truncated: false };
-  const note = (shown: number) => `\n[cut: ${text.length - shown} of ${text.length} characters not shown]`;
+  const note = (shown: int) => `\n[cut: ${text.length - shown} of ${text.length} characters not shown]`;
   const shown = Math.max(0, budget - note(budget).length);
   return { output: text.slice(0, shown) + note(shown), chars: text.length, truncated: true };
 }
@@ -370,7 +371,7 @@ function oneLineReason(text: string): string {
 }
 
 function summarize(text: string): string {
-  const first = text.split("\n", 1)[0] ?? "";
+  const first = text.split("\n")[0] ?? "";
   return first.length > 100 ? `${first.slice(0, 99)}…` : first;
 }
 

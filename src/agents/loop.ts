@@ -10,6 +10,7 @@
  * cap counts the usage the model reports, so it is approximate (a failed attempt reports none).
  */
 
+import type { int } from "@verifyscript/core";
 import type {
   AssistantPart,
   Cap,
@@ -381,7 +382,7 @@ function answerOf(messages: readonly Message[], registry: Pick<ToolRegistry, "ki
  * The output a step may write: the spec's limit, at most the final step's own on a final step, and
  * at most a quarter of the context window when there is one.
  */
-function outputLimit(spec: AgentSpec, final: boolean, window: number | undefined): number | undefined {
+function outputLimit(spec: AgentSpec, final: boolean, window: int | undefined): number | undefined {
   const finalTokens = spec.finalOutputTokens ?? MODEL.finalOutputTokens;
   let limit = final ? Math.min(spec.maxOutputTokens ?? finalTokens, finalTokens) : spec.maxOutputTokens;
   // A step may write at most a quarter of the window, so the conversation keeps the rest.

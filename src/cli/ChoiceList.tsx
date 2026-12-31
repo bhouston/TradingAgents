@@ -6,6 +6,7 @@
  * beside each label, and a dim column of group names before them where choices are grouped. A choice asked
  * about (for deletion) is drawn in red.
  */
+import type { int } from "@verifyscript/core";
 import { Box, Text } from "ink";
 import { useRef } from "react";
 import { useRoles } from "./theme-context.js";
@@ -27,7 +28,7 @@ const PROMPT = "› ";
  * The window of `count` choices to show in `rows` with `selected` in view: from `first` when it already
  * holds it, else moved just enough.
  */
-function windowStart(count: number, selected: number, rows: number, first: number): number {
+function windowStart(count: int, selected: int, rows: int, first: int): number {
   const fit = Math.max(1, rows);
   let start = Math.min(first, selected);
   if (selected >= start + fit) start = selected - fit + 1;

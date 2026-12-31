@@ -174,7 +174,8 @@ export function amount(value: number | null | undefined): string {
 export function fitting(rows: readonly string[], room: number): number {
   let used = 0;
   let count = 0;
-  for (const row of rows) {
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i] as string;
     if (used + row.length + 1 > room) break;
     used += row.length + 1;
     count++;

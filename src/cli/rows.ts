@@ -5,12 +5,13 @@
  * fields into one line. A row is never more than one line; when it is too long, its secondary fields
  * give way first (cut with an ellipsis, by cells), and the ones that say what happened never do.
  */
+import type { int, NonNegativeInteger } from "@verifyscript/core";
 import stringWidth from "string-width";
 import { printable } from "../contracts/index.js";
 import { APP } from "../contracts/limits.js";
 
 /** A time as a row shows it: `0.4s` under ten seconds, `12s`, then `1m 05s`. */
-export function shortDuration(ms: number): string {
+export function shortDuration(ms: int): string {
   const seconds = Math.max(0, ms) / 1_000;
   if (seconds < 9.95) return `${seconds.toFixed(1)}s`;
   // Whole seconds from here; 59.6 s is a minute, not "60s".
@@ -20,20 +21,20 @@ export function shortDuration(ms: number): string {
 }
 
 /** A running time, in whole seconds so it ticks once a second: `12s`, then `1m 05s`. */
-export function runningDuration(ms: number): string {
+export function runningDuration(ms: int): string {
   const whole = Math.floor(Math.max(0, ms) / 1_000);
   return whole < 60 ? `${whole}s` : `${Math.floor(whole / 60)}m ${String(whole % 60).padStart(2, "0")}s`;
 }
 
-const BRAILLE = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
-const ASCII = ["-", "\\", "|", "/"];
+const BRAILLE = Object.freeze(["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]);
+const ASCII = Object.freeze(["-", "\\", "|", "/"]);
 /** How often the spinner moves. */
 export const SPINNER_MS = APP.spinnerMs;
 
 /** The spinner's frame at `now`: braille, or ASCII where the terminal takes no UTF-8. */
-export function spinnerFrame(now: number, unicode: boolean): string {
-  const frames = unicode ? BRAILLE : ASCII;
-  return frames[Math.floor(now / SPINNER_MS) % frames.length] as string;
+export function spinnerFrame(now: NonNegativeInteger, unicode: boolean): string {
+  const at = Math.floor(now / APP.spinnerMs);
+  return (unicode ? BRAILLE[at % BRAILLE.length] : ASCII[at % ASCII.length]) as string;
 }
 
 /**
@@ -121,7 +122,7 @@ export function named(name: string, label: string): string {
 
 /** The fields after a row's name, joined, with the separator before them; empty when there are none. */
 export function after(fields: readonly string[]): string {
-  const shown = fields.filter(Boolean);
+  const shown = fields.filter((field) => field !== "");
   return shown.length ? `${SEPARATOR}${shown.join(SEPARATOR)}` : "";
 }
 

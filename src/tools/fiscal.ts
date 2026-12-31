@@ -7,8 +7,9 @@
  * left unlabelled rather than guessed. The year is named by the month it ends in, not by the
  * company's own label, which follows conventions this data does not give.
  */
+import type { int } from "@verifyscript/core";
 
-const MONTHS = [
+const MONTHS = Object.freeze([
   "January",
   "February",
   "March",
@@ -21,7 +22,7 @@ const MONTHS = [
   "October",
   "November",
   "December",
-];
+]);
 const DAY = 86_400_000;
 const QUARTER_DAYS = 365.25 / 4;
 /** Days a 52/53-week year can run past 365. */
@@ -29,8 +30,9 @@ const YEAR_SLACK_DAYS = 10;
 
 export type FiscalYear = { start: string; end: string };
 
-const time = (date: string) => Date.parse(`${date}T00:00:00Z`);
-const monthOf = (ms: number) => {
+const time = (date: string) => new Date(`${date}T00:00:00Z`).getTime();
+
+const monthOf = (ms: int) => {
   const date = new Date(ms);
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 };
