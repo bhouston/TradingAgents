@@ -63,6 +63,7 @@ export function compactionPlan(
  *
  * @requires window >= 0
  * @ensures quarter: Number.isInteger(result) && result <= window / 4
+ * @ensures least: result === CONTEXT.summaryTokens || window / 4 < result + 1
  */
 function summaryTokens(window: number): number {
   return Math.min(CONTEXT.summaryTokens, Math.floor(window / 4));

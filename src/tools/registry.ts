@@ -380,6 +380,7 @@ function oneLineReason(text: string): string {
 /**
  * @ensures short: result.length <= 100
  * @ensures oneLine: !result.includes("\n")
+ * @ensures same: implies(text.length <= 100 && !text.includes("\n"), result === text)
  */
 function summarize(text: string): string {
   const first = text.split("\n")[0] ?? "";

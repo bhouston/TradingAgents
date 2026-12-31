@@ -24,6 +24,7 @@ export function composerHeight(line: LineState, columns: number, rows: number): 
  * The most rows the typed text may take: eight, or less in a short window.
  *
  * @ensures range: Number.isNaN(rows) || (1 <= result && result <= 8)
+ * @ensures tall: implies(rows >= 27, result === 8)
  */
 function maxRows(rows: number): number {
   return Math.max(1, Math.min(8, Math.floor(rows * 0.3)));

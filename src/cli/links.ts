@@ -19,6 +19,7 @@ export const SIGN_UP: Link = { text: SIGN_UP_URL, url: SIGN_UP_URL };
  *
  * @ensures ascii: implies(!unicode, result === text)
  * @ensures text: result.includes(text)
+ * @ensures url: implies(unicode, result.includes(url))
  */
 export function hyperlink(text: string, url: string, unicode: boolean): string {
   return unicode ? `\u001b]8;;${url}\u001b\\${text}\u001b]8;;\u001b\\` : text;

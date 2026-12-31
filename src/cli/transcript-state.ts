@@ -451,6 +451,8 @@ function noteCited(citations: TranscriptState["citations"], text: string): Trans
  * The live text as Markdown that renders on its own: inside the code block it continues, if any.
  *
  * @ensures plain: implies(live.fence === undefined, result === live.text)
+ * @ensures text: result.endsWith(live.text)
+ * @ensures fenced: implies(live.fence !== undefined, result.startsWith(live.fence ?? ""))
  */
 export function liveMarkdown(live: { readonly text: string; readonly fence?: string }): string {
   return live.fence ? `${live.fence}\n${live.text}` : live.text;

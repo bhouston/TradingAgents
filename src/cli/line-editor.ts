@@ -157,6 +157,7 @@ function lineStart(value: string, cursor: int): int {
  *
  * @requires Number.isSafeInteger(index) && 0 <= index && index <= value.length
  * @ensures edges: implies(index === 0 || index === value.length, !result)
+ * @ensures ordinary: implies(index > 0 && index < value.length && value.charCodeAt(index) < 0xd800, !result)
  */
 function isLowSurrogate(value: string, index: int): boolean {
   if (index <= 0 || index >= value.length) return false;
