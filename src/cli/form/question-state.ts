@@ -36,7 +36,11 @@ export function openQuestion(
   return { options, selected, own: openField("text", initial ?? "") };
 }
 
-/** Whether the cursor is on the last row, where an answer of one's own is typed. */
+/**
+ * Whether the cursor is on the last row, where an answer of one's own is typed.
+ *
+ * @ensures own: result === (state.selected === state.options.length)
+ */
 export function onOwnRow(state: QuestionState): boolean {
   return state.selected === state.options.length;
 }

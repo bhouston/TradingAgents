@@ -22,6 +22,9 @@ export type ToolKind = (typeof TOOL_KINDS)[number];
  * Whether a call carries the research out (computes, or hands work to an agent), as against looking
  * something up or keeping the books. A plan-mode turn that made none proposed a plan: it can be run as it
  * stands.
+ *
+ * @ensures looksUp: implies(call.kind === undefined || call.kind === "data" || call.kind === "control", !result)
+ * @ensures research: implies(call.kind === "compute" || call.kind === "agent", result)
  */
 export function carriesOut(call: { kind?: ToolKind | undefined }): boolean {
   return call.kind === "compute" || call.kind === "agent";

@@ -27,6 +27,9 @@ export type Source = z.infer<typeof sourceSchema>;
 /**
  * A source as one line of plain text: "[1] price_history AAPL, 1y (Tauric, as of 2026-11-19)"; an agent's
  * report by the agent: "[6] Quant Research report".
+ *
+ * @requires Number.isSafeInteger(source.n)
+ * @ensures numbered: result.startsWith(`[${source.n}] `)
  */
 export function sourceLine(source: Source): string {
   if (source.tool === AGENT_TOOL) return `[${source.n}] ${source.source} report`;

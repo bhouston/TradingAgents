@@ -15,7 +15,12 @@ import { useRoles } from "./theme-context.js";
 /** Most commands listed at once. */
 const MENU_ROWS = 8;
 
-/** The rows the menu takes for `matches`: one even when nothing matches (it says so). */
+/**
+ * The rows the menu takes for `matches`: one even when nothing matches (it says so).
+ *
+ * @ensures range: 1 <= result && result <= 8
+ * @ensures all: implies(1 <= matches.length && matches.length <= 8, result === matches.length)
+ */
 export function menuHeight(matches: readonly Command[]): number {
   return Math.max(1, Math.min(MENU_ROWS, matches.length));
 }

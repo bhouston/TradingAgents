@@ -214,13 +214,21 @@ function resumed(state: TranscriptState, isMain: boolean, run: string): Transcri
   return { ...state, live: { ...state.live, agents } };
 }
 
-/** An envelope's time in milliseconds, when it has one. */
+/**
+ * An envelope's time in milliseconds, when it has one.
+ *
+ * @ensures finite: result === undefined || Number.isFinite(result)
+ */
 function timeOf(ts: string): number | undefined {
   const ms = new Date(ts).getTime();
   return Number.isFinite(ms) ? ms : undefined;
 }
 
-/** The engine's start time of something, when its envelope has one. */
+/**
+ * The engine's start time of something, when its envelope has one.
+ *
+ * @ensures finite: result.startedTs === undefined || Number.isFinite(result.startedTs)
+ */
 function since(ts: string): { startedTs?: number } {
   const ms = timeOf(ts);
   return ms === undefined ? {} : { startedTs: ms };
@@ -439,7 +447,11 @@ function noteCited(citations: TranscriptState["citations"], text: string): Trans
   return { ...citations, cited };
 }
 
-/** The live text as Markdown that renders on its own: inside the code block it continues, if any. */
+/**
+ * The live text as Markdown that renders on its own: inside the code block it continues, if any.
+ *
+ * @ensures plain: implies(live.fence === undefined, result === live.text)
+ */
 export function liveMarkdown(live: { readonly text: string; readonly fence?: string }): string {
   return live.fence ? `${live.fence}\n${live.text}` : live.text;
 }

@@ -32,7 +32,12 @@ export function align(series: readonly Series[]): Aligned | { error: string } {
   return undated ? byPosition(series) : byDate(series);
 }
 
-/** Simple returns between neighbouring values, one fewer than the values. */
+/**
+ * Simple returns between neighbouring values, one fewer than the values.
+ *
+ * @ensures oneFewer: result.length === Math.max(0, values.length - 1)
+ * @ensures ratio: result.every((change, i) => Object.is(change, values[i + 1] / values[i] - 1))
+ */
 export function simpleReturns(values: readonly number[]): number[] {
   return values.slice(1).map((value, i) => value / (values[i] as number) - 1);
 }

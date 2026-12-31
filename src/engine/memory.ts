@@ -481,7 +481,13 @@ function fold(entries: Entry[]): {
   return { decisions, outcomes, lessons };
 }
 
-/** The observation window as people say it: 5 trading sessions are a week. */
+/**
+ * The observation window as people say it: 5 trading sessions are a week.
+ *
+ * @requires Number.isSafeInteger(sessions) && sessions >= 0
+ * @ensures week: implies(sessions === 5, result === "1 week")
+ * @ensures other: implies(sessions !== 5, result.endsWith(" trading sessions"))
+ */
 function windowOf(sessions: number): string {
   return sessions === 5 ? "1 week" : `${sessions} trading sessions`;
 }

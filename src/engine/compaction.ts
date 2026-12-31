@@ -58,7 +58,12 @@ export function compactionPlan(
   };
 }
 
-/** Output the summary may take in `window`: a quarter of it at most. */
+/**
+ * Output the summary may take in `window`: a quarter of it at most.
+ *
+ * @requires window >= 0
+ * @ensures quarter: Number.isInteger(result) && result <= window / 4
+ */
 function summaryTokens(window: number): number {
   return Math.min(CONTEXT.summaryTokens, Math.floor(window / 4));
 }

@@ -290,7 +290,14 @@ export class ToolRegistry {
 /** What a tool that declares no output may answer with: no data at all. */
 const NO_DATA = z.never();
 
-/** The text within `budget` characters, the note about the cut included. */
+/**
+ * The text within `budget` characters, the note about the cut included.
+ *
+ * @requires budget >= 100 && budget <= 1e9 && text.length <= 1e9
+ * @ensures whole: implies(text.length <= budget, result.output === text)
+ * @ensures chars: result.chars === text.length
+ * @ensures truncated: result.truncated === text.length > budget
+ */
 function bounded(text: string, budget: int): { output: string; chars: number; truncated: boolean } {
   if (text.length <= budget) return { output: text, chars: text.length, truncated: false };
   const note = (shown: int) => `\n[cut: ${text.length - shown} of ${text.length} characters not shown]`;
@@ -370,6 +377,10 @@ function oneLineReason(text: string): string {
     .join("; ");
 }
 
+/**
+ * @ensures short: result.length <= 100
+ * @ensures oneLine: !result.includes("\n")
+ */
 function summarize(text: string): string {
   const first = text.split("\n")[0] ?? "";
   return first.length > 100 ? `${first.slice(0, 99)}…` : first;

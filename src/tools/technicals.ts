@@ -13,7 +13,11 @@ const num = (value: number | null | undefined, digits = 2) =>
     : "n/a";
 
 const LISTED = 10;
-/** Dates listed up to a few, the rest counted, so a long list cannot crowd out the indicators. */
+/**
+ * Dates listed up to a few, the rest counted, so a long list cannot crowd out the indicators.
+ *
+ * @ensures short: implies(list.length <= 10, result === list.join(", "))
+ */
 function dates(list: readonly string[]): string {
   return list.length > LISTED
     ? `${list.slice(0, LISTED).join(", ")} and ${list.length - LISTED} more`

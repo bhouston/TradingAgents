@@ -27,6 +27,11 @@ const PROMPT = "› ";
 /**
  * The window of `count` choices to show in `rows` with `selected` in view: from `first` when it already
  * holds it, else moved just enough.
+ *
+ * @requires count >= 1 && count <= 1e9 && 0 <= selected && selected < count
+ * @requires Math.abs(rows) <= 1e9 && first >= 0 && first <= 1e9
+ * @ensures inside: 0 <= result && result < count
+ * @ensures shown: result <= selected && selected < result + Math.max(1, rows)
  */
 function windowStart(count: int, selected: int, rows: int, first: int): number {
   const fit = Math.max(1, rows);

@@ -168,6 +168,11 @@ function seriesLines<R extends object>(
   ];
 }
 
+/**
+ * @requires Number.isSafeInteger(value)
+ * @ensures percent: result.endsWith("%")
+ * @ensures gain: result.startsWith("+") === value > 0
+ */
 const signed = (value: number) => `${value > 0 ? "+" : ""}${value}%`;
 
 export function riskLines(risk: Risk & { sessions_per_year: number }, riskFree: number): string[] {

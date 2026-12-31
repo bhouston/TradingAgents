@@ -67,6 +67,9 @@ function planning(turns: readonly Answered[]): Answered[] {
   return turns.slice(start, end);
 }
 
+/**
+ * @ensures trimmed: result === result.trim()
+ */
 function textOf(runs: readonly Run[]): string {
   return runs
     .map((run) => run.text)

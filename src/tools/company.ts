@@ -455,7 +455,13 @@ function holderLines(answer: z.output<typeof HOLDERS>, id: string | undefined, r
   ];
 }
 
-/** A long field cut to a readable length, saying how much was left out. */
+/**
+ * A long field cut to a readable length, saying how much was left out.
+ *
+ * @requires Number.isSafeInteger(limit) && limit >= 0
+ * @ensures short: implies(text.length <= limit, result === text)
+ * @ensures cut: implies(text.length > limit, result.startsWith(`${text.slice(0, limit)}…`))
+ */
 function clip(text: string, limit: number = CALLS.longFieldChars): string {
   return text.length <= limit ? text : `${text.slice(0, limit)}… (${text.length - limit} more characters)`;
 }

@@ -24,7 +24,11 @@ import { isoDate, roomIn, shownOf } from "./tool-text.js";
 /** An indicator that could not be computed, and why. */
 type Failed = { label: string; error: string };
 
-/** A value as the result lists it: six significant digits (the data keeps it exact). */
+/**
+ * A value as the result lists it: six significant digits (the data keeps it exact).
+ *
+ * @ensures text: result.length > 0
+ */
 const num = (value: number) => String(Number(value.toPrecision(6)));
 const signed = (value: number) => `${value > 0 ? "+" : ""}${num(value)}`;
 

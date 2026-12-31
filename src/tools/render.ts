@@ -78,7 +78,12 @@ export function renderResult(result: {
   return [...head, header, ...rows, ...(kept < count ? [note(kept)] : [])].join("\n");
 }
 
-/** A number as people write it: binary rounding noise (4.0000000000000036) left out of the text only. */
+/**
+ * A number as people write it: binary rounding noise (4.0000000000000036) left out of the text only.
+ *
+ * @requires Number.isSafeInteger(value)
+ * @ensures whole: result === String(value)
+ */
 function number(value: number): string {
   return Number.isFinite(value) && !Number.isInteger(value)
     ? String(Number(value.toPrecision(15)))

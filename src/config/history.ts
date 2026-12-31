@@ -30,7 +30,12 @@ export async function loadHistory(paths: Paths): Promise<string[]> {
   return entries.slice(-HISTORY_KEPT);
 }
 
-/** The history with `question` added last (moved there if it was asked before), as kept. */
+/**
+ * The history with `question` added last (moved there if it was asked before), as kept.
+ *
+ * @ensures kept: 1 <= result.length && result.length <= 100
+ * @ensures last: result[result.length - 1] === question
+ */
 export function withQuestion(entries: readonly string[], question: string): string[] {
   return [...entries.filter((entry) => entry !== question), question].slice(-HISTORY_KEPT);
 }

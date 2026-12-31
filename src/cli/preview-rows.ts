@@ -66,7 +66,12 @@ export function alignRows(rows: readonly (readonly string[])[], right: ReadonlyS
   );
 }
 
-/** The words before a cell's value ("max drawdown" of "max drawdown -14.3%"), or "" for a bare value. */
+/**
+ * The words before a cell's value ("max drawdown" of "max drawdown -14.3%"), or "" for a bare value.
+ *
+ * @ensures bare: implies(!cell.includes(" "), result === "")
+ * @ensures start: cell.startsWith(result)
+ */
 function labelOf(cell: string): string {
   const at = cell.lastIndexOf(" ");
   return at > 0 ? cell.slice(0, at) : "";

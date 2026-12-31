@@ -115,6 +115,11 @@ export function insertText(state: LineState, text: string): LineState {
 /**
  * The cursor one line up or down, at the same column where the line is long enough; undefined when it
  * is already on the first or last line (the caller's history takes the key).
+ *
+ * @requires Number.isSafeInteger(state.cursor) && 0 <= state.cursor && state.cursor <= state.value.length
+ * @ensures inside: implies(result !== undefined, 0 <= result.cursor && result.cursor <= result.value.length)
+ * @ensures same: implies(result !== undefined, result.value === state.value)
+ * @ensures oneLine: implies(!state.value.includes("\n"), result === undefined)
  */
 export function moveLine(state: LineState, direction: "up" | "down"): LineState | undefined {
   const { value } = state;
@@ -136,12 +141,23 @@ export function moveLine(state: LineState, direction: "up" | "down"): LineState 
   return { value, cursor: target - (isLowSurrogate(value, target) ? 1 : 0) };
 }
 
-/** Where the line holding `cursor` starts. */
+/**
+ * Where the line holding `cursor` starts.
+ *
+ * @requires 0 <= cursor && cursor <= value.length
+ * @ensures inside: 0 <= result && result <= cursor
+ * @ensures lineBreak: result === 0 || value[result - 1] === "\n"
+ */
 function lineStart(value: string, cursor: int): int {
   return cursor === 0 ? 0 : value.lastIndexOf("\n", cursor - 1) + 1;
 }
 
-/** Whether `index` falls between the two halves of a surrogate pair. */
+/**
+ * Whether `index` falls between the two halves of a surrogate pair.
+ *
+ * @requires Number.isSafeInteger(index) && 0 <= index && index <= value.length
+ * @ensures edges: implies(index === 0 || index === value.length, !result)
+ */
 function isLowSurrogate(value: string, index: int): boolean {
   if (index <= 0 || index >= value.length) return false;
   const unit = value.charCodeAt(index);
@@ -151,7 +167,13 @@ function isLowSurrogate(value: string, index: int): boolean {
 
 // The cursor is an index into the string's UTF-16 units that always sits between whole code points.
 
-/** Units in the code point before `cursor`: 0 at the start. */
+/**
+ * Units in the code point before `cursor`: 0 at the start.
+ *
+ * @requires Number.isSafeInteger(cursor) && 0 <= cursor && cursor <= value.length
+ * @ensures inside: 0 <= result && result <= cursor && result <= 2
+ * @ensures start: (result === 0) === (cursor === 0)
+ */
 function before(value: string, cursor: number): number {
   if (cursor === 0) return 0;
   const low = value.charCodeAt(cursor - 1);
@@ -159,7 +181,13 @@ function before(value: string, cursor: number): number {
   return low >= 0xdc00 && low <= 0xdfff && high >= 0xd800 && high <= 0xdbff ? 2 : 1;
 }
 
-/** Units in the code point at `cursor`: 0 at the end. */
+/**
+ * Units in the code point at `cursor`: 0 at the end.
+ *
+ * @requires Number.isSafeInteger(cursor) && 0 <= cursor && cursor <= value.length
+ * @ensures inside: 0 <= result && cursor + result <= value.length
+ * @ensures end: (result === 0) === (cursor === value.length)
+ */
 function after(value: string, cursor: number): number {
   if (cursor >= value.length) return 0;
   const high = value.charCodeAt(cursor);

@@ -6,7 +6,11 @@
  */
 import { APP_NAME, type HostedProvider } from "../contracts/index.js";
 
-/** `TRADINGAGENTS_<NAME>`: the environment variable for one setting. */
+/**
+ * `TRADINGAGENTS_<NAME>`: the environment variable for one setting.
+ *
+ * @ensures setting: result.endsWith(`_${name}`)
+ */
 export function envName(name: string): string {
   return `${APP_NAME.toUpperCase().replace(/[^A-Z0-9]/g, "_")}_${name}`;
 }

@@ -25,7 +25,13 @@ export const AGENT_HUES = Object.freeze({
   risk: "rose",
 } as const satisfies Record<string, HueName>);
 
-/** The hue of agent `name` (its name as the catalog has it, "equity"), if it is a built-in one. */
+/**
+ * The hue of agent `name` (its name as the catalog has it, "equity"), if it is a built-in one.
+ *
+ * @requires Object.hasOwn(AGENT_HUES, name)
+ * @ensures builtIn: implies(name === "equity", result === "blue")
+ * @ensures known: result === "blue" || result === "teal" || result === "green" || result === "rose"
+ */
 export function agentHue(name: string): HueName | undefined {
   return (AGENT_HUES as Record<string, HueName>)[name];
 }

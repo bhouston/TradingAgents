@@ -10,7 +10,12 @@ import stringWidth from "string-width";
 import { printable } from "../contracts/index.js";
 import { APP } from "../contracts/limits.js";
 
-/** A time as a row shows it: `0.4s` under ten seconds, `12s`, then `1m 05s`. */
+/**
+ * A time as a row shows it: `0.4s` under ten seconds, `12s`, then `1m 05s`.
+ *
+ * @requires Math.abs(ms) <= 1e12
+ * @ensures unit: result.endsWith("s")
+ */
 export function shortDuration(ms: int): string {
   const seconds = Math.max(0, ms) / 1_000;
   if (seconds < 9.95) return `${seconds.toFixed(1)}s`;
@@ -20,7 +25,12 @@ export function shortDuration(ms: int): string {
   return `${Math.floor(whole / 60)}m ${String(whole % 60).padStart(2, "0")}s`;
 }
 
-/** A running time, in whole seconds so it ticks once a second: `12s`, then `1m 05s`. */
+/**
+ * A running time, in whole seconds so it ticks once a second: `12s`, then `1m 05s`.
+ *
+ * @requires Math.abs(ms) <= 1e12
+ * @ensures unit: result.endsWith("s")
+ */
 export function runningDuration(ms: int): string {
   const whole = Math.floor(Math.max(0, ms) / 1_000);
   return whole < 60 ? `${whole}s` : `${Math.floor(whole / 60)}m ${String(whole % 60).padStart(2, "0")}s`;
@@ -31,7 +41,11 @@ const ASCII = Object.freeze(["-", "\\", "|", "/"]);
 /** How often the spinner moves. */
 export const SPINNER_MS = APP.spinnerMs;
 
-/** The spinner's frame at `now`: braille, or ASCII where the terminal takes no UTF-8. */
+/**
+ * The spinner's frame at `now`: braille, or ASCII where the terminal takes no UTF-8.
+ *
+ * @ensures ascii: implies(!unicode, result === "-" || result === "\\" || result === "|" || result === "/")
+ */
 export function spinnerFrame(now: NonNegativeInteger, unicode: boolean): string {
   const at = Math.floor(now / APP.spinnerMs);
   return (unicode ? BRAILLE[at % BRAILLE.length] : ASCII[at % ASCII.length]) as string;
@@ -115,12 +129,22 @@ export function besideMeta(
     : { fields: fitted, meta: "", gap: 0 };
 }
 
-/** A row's name, with its label after a space when there is one. */
+/**
+ * A row's name, with its label after a space when there is one.
+ *
+ * @ensures plain: implies(label === "", result === name)
+ * @ensures labelled: implies(label !== "", result === name + " " + label)
+ */
 export function named(name: string, label: string): string {
   return label ? `${name} ${label}` : name;
 }
 
-/** The fields after a row's name, joined, with the separator before them; empty when there are none. */
+/**
+ * The fields after a row's name, joined, with the separator before them; empty when there are none.
+ *
+ * @ensures none: implies(fields.every((field) => field === ""), result === "")
+ * @ensures separated: result === "" || result.startsWith(" | ")
+ */
 export function after(fields: readonly string[]): string {
   const shown = fields.filter((field) => field !== "");
   return shown.length ? `${SEPARATOR}${shown.join(SEPARATOR)}` : "";

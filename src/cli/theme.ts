@@ -46,6 +46,10 @@ export function themeFrom(env: NodeJS.ProcessEnv): Theme {
   return { colours, background, accent, plan, ...(shade ? { shade } : {}), unicode };
 }
 
+/**
+ * @ensures off: implies(env.NO_COLOR !== undefined && env.NO_COLOR !== "", result === "none")
+ * @ensures dumb: implies(env.TERM === "dumb", result === "none")
+ */
 function colourLevel(env: {
   readonly NO_COLOR: string | undefined;
   readonly TERM: string | undefined;
@@ -58,7 +62,12 @@ function colourLevel(env: {
   return "16";
 }
 
-/** The background's palette index from `COLORFGBG` ("fg;bg", or "fg;x;bg"): the last field, 0-255. */
+/**
+ * The background's palette index from `COLORFGBG` ("fg;bg", or "fg;x;bg"): the last field, 0-255.
+ *
+ * @ensures most: result === undefined || result <= 255
+ * @ensures unset: implies(colorfgbg === undefined, result === undefined)
+ */
 function backgroundIndex(colorfgbg: string | undefined): number | undefined {
   if (colorfgbg === undefined) return undefined;
   const fields = colorfgbg.split(";");
@@ -71,6 +80,10 @@ function backgroundIndex(colorfgbg: string | undefined): number | undefined {
 /**
  * The palette colour as RGB, where it can be trusted: black, the greys and white of the 16 named colours
  * (the coloured ones are themed too freely to guess), and the fixed cube and grey ramp above them.
+ *
+ * @requires 0 <= index && index <= 255
+ * @ensures grey: implies(index >= 232, result !== undefined && result[0] === result[1] && result[1] === result[2])
+ * @ensures channels: implies(result !== undefined, 0 <= result[0] && result[0] <= 255 && 0 <= result[1] && result[1] <= 255 && 0 <= result[2] && result[2] <= 255)
  */
 function rgbOf(index: int): [number, number, number] | undefined {
   if (index < 16) {
@@ -86,7 +99,13 @@ function rgbOf(index: int): [number, number, number] | undefined {
   return [steps[Math.floor(cube / 36)] ?? 0, steps[Math.floor(cube / 6) % 6] ?? 0, steps[cube % 6] ?? 0];
 }
 
-/** Dark or light: 7 and 9-15 are light among the 16 (the convention terminals follow), else by brightness. */
+/**
+ * Dark or light: 7 and 9-15 are light among the 16 (the convention terminals follow), else by brightness.
+ *
+ * @requires index === undefined || (0 <= index && index <= 255)
+ * @ensures unknown: (result === "unknown") === (index === undefined)
+ * @ensures named: implies(index !== undefined && index < 16, (result === "light") === (index === 7 || index >= 9))
+ */
 function classify(index: int | undefined): Background {
   if (index === undefined) return "unknown";
   if (index < 16) return index === 7 || index >= 9 ? "light" : "dark";

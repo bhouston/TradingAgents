@@ -232,13 +232,23 @@ function solveSymmetric(a: readonly (readonly number[])[], rhs: readonly (readon
   });
 }
 
-/** Whether two solutions hold the same weights at the same bounds, so the solutions between them are on one line. */
+/**
+ * Whether two solutions hold the same weights at the same bounds, so the solutions between them are on one line.
+ *
+ * @requires a.length === b.length
+ * @ensures same: implies(a.every((value, i) => value === b[i]), result)
+ */
 function sameHolding(a: readonly number[], b: readonly number[], cap: number): boolean {
   const state = (value: number) => (value <= 0 ? 0 : value >= cap ? 2 : 1);
   return a.every((value, i) => state(value) === state(b[i] as number));
 }
 
-/** The highest return under the cap: the largest means filled to the cap in turn. */
+/**
+ * The highest return under the cap: the largest means filled to the cap in turn.
+ *
+ * @requires cap > 0
+ * @ensures nothing: implies(mu.length === 0, result === 0)
+ */
 function maxReturn(mu: readonly number[], cap: number): number {
   let left = 1;
   let total = 0;
@@ -281,12 +291,22 @@ async function frontierOf(
   return { first, last, solve };
 }
 
-/** Whether the return rises from one solution to the next by more than rounding. */
+/**
+ * Whether the return rises from one solution to the next by more than rounding.
+ *
+ * @ensures higher: implies(result, b.return > a.return)
+ */
 function rises(a: Solved, b: Solved): boolean {
   return b.return - a.return > OPTIMIZER.endTolerance * (Math.abs(a.return) + Math.abs(b.return));
 }
 
-/** The point between two solutions on one line: weights and return at the fraction `t` from `a` to `b`. */
+/**
+ * The point between two solutions on one line: weights and return at the fraction `t` from `a` to `b`.
+ *
+ * @requires a.weights.length === b.weights.length
+ * @ensures weightEach: result.weights.length === a.weights.length
+ * @ensures start: implies(t === 0 && Number.isFinite(b.return - a.return), result.return === a.return)
+ */
 function between(a: Solved, b: Solved, t: number): Solved {
   return {
     lambda: a.lambda + t * (b.lambda - a.lambda),
@@ -595,6 +615,10 @@ export async function optimizeOf(
   };
 }
 
+/**
+ * @requires a.length === b.length
+ * @ensures empty: implies(a.length === 0, result === 0)
+ */
 function dot(a: readonly number[], b: readonly number[]): number {
   return a.reduce((sum, value, i) => sum + value * (b[i] as number), 0);
 }

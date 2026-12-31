@@ -125,7 +125,13 @@ function rsi(closes: readonly number[], n: number): Values {
   return out;
 }
 
-/** RSI from the average gain and loss: undefined when price did not move at all. */
+/**
+ * RSI from the average gain and loss: undefined when price did not move at all.
+ *
+ * @requires 0 <= gain && gain <= 1e300 && 0 <= loss && loss <= 1e300
+ * @ensures still: (result === null) === (gain === 0 && loss === 0)
+ * @ensures least: result === null || result >= 0
+ */
 const strength = (gain: number, loss: number) => (gain + loss === 0 ? null : (100 * gain) / (gain + loss));
 
 /**
@@ -160,6 +166,8 @@ function macd(
 /**
  * The rate of change: the percent change of the close over n sessions, 100 (close / close n sessions
  * earlier - 1), as TA-Lib's ROC.
+ *
+ * @ensures dates: result.length === closes.length
  */
 function roc(closes: readonly number[], n: number): Values {
   return closes.map((close, i) => {
@@ -233,6 +241,9 @@ function bollinger(
 /**
  * The true range of each session after the first (Wilder, 1978): the largest of its high less its low
  * and the distances of each from the prior close.
+ *
+ * @ensures atLeastRange: Number.isNaN(result) || result >= high - low
+ * @ensures notNegative: Number.isNaN(result) || result >= 0
  */
 function trueRange(high: number, low: number, prior: number): number {
   return Math.max(high - low, Math.abs(high - prior), Math.abs(low - prior));
@@ -502,8 +513,19 @@ export function indicatorsOf(
   return { columns, results };
 }
 
-/** The last value of a line, with its date. */
+/**
+ * The last value of a line, with its date.
+ *
+ * @requires dates.length === values.length
+ * @ensures noValue: (result === null) === values.every((value) => value === null)
+ * @ensures given: implies(result !== null, dates.includes(result.date) && values.includes(result.value))
+ */
 function latestOf(dates: readonly string[], values: Values): Dated | null {
+  /**
+   * @invariant -1 <= i && i < values.length
+   * @invariant values.every((value, k) => implies(k > i, value === null))
+   * @decreases i + 1
+   */
   for (let i = values.length - 1; i >= 0; i--) {
     const value = values[i];
     if (value !== null && value !== undefined) return { date: dates[i] as string, value };

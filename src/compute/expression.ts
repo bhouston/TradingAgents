@@ -311,6 +311,9 @@ function sliced(value: Value, start: number | undefined, end: number | undefined
   return part;
 }
 
+/**
+ * @ensures same: result === value && Number.isFinite(result)
+ */
 function finite(value: number): number {
   if (!Number.isFinite(value)) throw new ExpressionError("the result is not a finite number");
   return value;
@@ -342,17 +345,33 @@ function series(name: string, args: Value[]): readonly number[] {
   return present;
 }
 
-/** The sample variance: squared deviations from the mean over n - 1; exactly 0 when every value is the same. */
+/**
+ * The sample variance: squared deviations from the mean over n - 1; exactly 0 when every value is the same.
+ *
+ * @requires xs.length >= 1
+ * @ensures still: implies(xs.every((x) => x === xs[0]), result === 0)
+ * @ensures notNegative: Number.isNaN(result) || result >= 0
+ */
 function sampleVariance(xs: readonly number[]): number {
   // The mean of repeated decimals can round off the value itself, which would leave a tiny spread.
   if (xs.every((x) => x === xs[0])) return 0;
   const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
-  return xs.reduce((a, b) => a + (b - mean) ** 2, 0) / (xs.length - 1);
+  return (
+    xs.reduce(
+      /** @invariant a >= 0 || Number.isNaN(a) */
+      (a, b) => a + (b - mean) ** 2,
+      0,
+    ) /
+    (xs.length - 1)
+  );
 }
 
 /**
  * The q-quantile (q from 0 to 1) by linear interpolation between the sorted values: at position
  * q * (n - 1), counting from 0. This is numpy's default and the spreadsheet PERCENTILE.INC.
+ *
+ * @requires xs.length >= 1 && 0 <= q && q <= 1
+ * @ensures one: implies(xs.length === 1 && Number.isFinite(xs[0]), result === xs[0])
  */
 function quantile(xs: readonly number[], q: number): number {
   const sorted = [...xs].sort((a, b) => a - b);

@@ -16,6 +16,9 @@ export const SIGN_UP: Link = { text: SIGN_UP_URL, url: SIGN_UP_URL };
  * `text` as an OSC 8 hyperlink to `url`. A terminal without hyperlinks ignores the sequence, as it does any
  * OSC string it does not know, and shows the text; the text is the address itself, so it reads either way.
  * Not on a terminal that takes only ASCII (likely too old for OSC strings).
+ *
+ * @ensures ascii: implies(!unicode, result === text)
+ * @ensures text: result.includes(text)
  */
 export function hyperlink(text: string, url: string, unicode: boolean): string {
   return unicode ? `\u001b]8;;${url}\u001b\\${text}\u001b]8;;\u001b\\` : text;

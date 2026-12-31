@@ -30,8 +30,15 @@ const YEAR_SLACK_DAYS = 10;
 
 export type FiscalYear = { start: string; end: string };
 
+/**
+ * @ensures midnight: Object.is(result, new Date(`${date}T00:00:00Z`).getTime())
+ */
 const time = (date: string) => new Date(`${date}T00:00:00Z`).getTime();
 
+/**
+ * @requires Math.abs(ms) <= 8.64e15
+ * @ensures spaced: result.includes(" ")
+ */
 const monthOf = (ms: int) => {
   const date = new Date(ms);
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;

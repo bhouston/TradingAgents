@@ -45,7 +45,11 @@ export function isInstrumentKey(key: string): boolean {
   return IDENTIFIERS[parsed.kind].test(parsed.id);
 }
 
-/** The key written whole, in the form answers name it. */
+/**
+ * The key written whole, in the form answers name it.
+ *
+ * @ensures named: result === kind + ":" + id
+ */
 export function instrumentKey({ kind, id }: ParsedInstrument): string {
   return `${kind}:${id}`;
 }

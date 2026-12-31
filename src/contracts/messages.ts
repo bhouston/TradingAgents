@@ -26,6 +26,8 @@ const KEY_PURPOSE = "AI and data";
 /**
  * Where to get a Tauric API key, its address last and whole (no punctuation after it), so a terminal that
  * finds addresses in text makes it clickable.
+ *
+ * @ensures address: result.endsWith(SIGN_UP_URL)
  */
 function getOne(): string {
   return `Get one at ${SIGN_UP_URL}`;
@@ -33,9 +35,16 @@ function getOne(): string {
 
 // Messages with a condition or a count, named so that each can carry a contract.
 
+/**
+ * @ensures wanted: implies(wanted !== undefined && wanted !== "", result.includes("does not offer " + wanted))
+ * @ensures none: implies(models.length === 0, result.endsWith("Models: none"))
+ */
 const chatgptNoModel = ({ email, wanted, models }: { email: string; wanted?: string; models: string[] }) =>
   `Signed in as ${email}, but ${wanted ? `the plan does not offer ${wanted}` : "the plan lists no models"}. Models: ${models.join(", ") || "none"}`;
 
+/**
+ * @ensures alone: implies(models.length === 0, result.endsWith(" from your plan (" + path + ")."))
+ */
 const chatgptUsing = ({
   email,
   name,
@@ -57,12 +66,24 @@ const chatgptUsing = ({
       : ""
   }`;
 
+/**
+ * @requires Number.isSafeInteger(turns) && turns >= 0
+ * @ensures one: implies(turns === 1, result === ago + ", 1 turn")
+ * @ensures many: implies(turns !== 1, result.endsWith(" turns"))
+ */
 const appSessionNote = ({ ago, turns }: { ago: string; turns: number }) =>
   `${ago}, ${turns} ${turns === 1 ? "turn" : "turns"}`;
 
+/**
+ * @ensures same: implies(least === most, result === "reasoning " + least)
+ * @ensures range: implies(least !== most, result.includes(least) && result.endsWith(most))
+ */
 const setupLevels = ({ least, most }: { least: string; most: string }) =>
   least === most ? `reasoning ${least}` : `reasoning ${least} to ${most}`;
 
+/**
+ * @ensures filter: implies(filter, result.includes("type to filter"))
+ */
 const formPickHint = ({
   separator,
   filter,
@@ -82,9 +103,18 @@ const formPickHint = ({
     `esc ${esc}`,
   ].join(separator);
 
+/**
+ * @ensures query: result.startsWith("matching \"" + query + "\"")
+ * @ensures esc: result.endsWith("esc " + esc)
+ */
 const formFiltering = ({ query, separator, esc }: { query: string; separator: string; esc: string }) =>
   [`matching "${query}"`, "enter select", `esc ${esc}`].join(separator);
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count <= 1, result.includes("1 pick"))
+ * @ensures esc: result.endsWith("esc " + esc)
+ */
 const formQuestionHint = ({ count, separator, esc }: { count: number; separator: string; esc: string }) =>
   [
     "up/down choose",
@@ -94,7 +124,12 @@ const formQuestionHint = ({ count, separator, esc }: { count: number; separator:
     `esc ${esc}`,
   ].join(separator);
 
-/** Said after a long think, by how long it has gone on. */
+/**
+ * Said after a long think, by how long it has gone on.
+ *
+ * @ensures longest: (result === "deep in thought") === seconds >= 45
+ * @ensures shortest: (result === "still thinking") === !(seconds >= 20)
+ */
 const appThinkingLong = ({ seconds }: { seconds: number }) =>
   seconds >= 45
     ? "deep in thought"
@@ -104,44 +139,111 @@ const appThinkingLong = ({ seconds }: { seconds: number }) =>
         ? "thinking more"
         : "still thinking";
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result === "… 1 line above")
+ * @ensures many: implies(count !== 1, result.endsWith(" lines above"))
+ */
 const appLinesAbove = ({ count }: { count: number }) => `… ${count} ${count === 1 ? "line" : "lines"} above`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result.startsWith("1 tool") && !result.includes("tools"))
+ * @ensures many: implies(count !== 1, result.startsWith(String(count) + " tools"))
+ */
 const appToolCount = ({ count }: { count: number }) => `${count} tool${count === 1 ? "" : "s"}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result.startsWith("1 character") && !result.includes("characters"))
+ * @ensures many: implies(count !== 1, result.startsWith(String(count) + " characters"))
+ */
 const appUncovered = ({ count }: { count: number }) =>
   `${count} character${count === 1 ? "" : "s"} (in a script such as Chinese) ${count === 1 ? "has" : "have"} no embedded font and show${count === 1 ? "s" : ""} as ${count === 1 ? "an empty box" : "empty boxes"}.`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures counted: result.includes(String(count))
+ */
 const appAgentsRunning = ({ count }: { count: number }) => `Running ${count} agents`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures counted: result.includes(String(count))
+ */
 const appAgentsFinished = ({ count }: { count: number }) => `${count} agents finished`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures counted: result.includes(String(count))
+ */
 const appAgentsStopped = ({ count }: { count: number }) => `${count} agents stopped`;
 
+/**
+ * @ensures builtIn: implies(other === "built-in", result.endsWith("the built-in one"))
+ * @ensures other: implies(other !== "built-in", result.endsWith(other))
+ */
 const agentFilesShadows = ({ path, name, other }: { path: string; name: string; other: string }) =>
   `${path} is used for ${name} in place of ${other === "built-in" ? "the built-in one" : other}`;
 
+/**
+ * @requires Number.isSafeInteger(turns) && turns >= 0
+ * @ensures one: implies(turns === 1, result.startsWith("Summarized 1 earlier turn to"))
+ */
 const runSummarized = ({ turns, kept }: { turns: number; kept: number }) =>
   `Summarized ${turns === 1 ? "1 earlier turn" : `${turns} earlier turns`} to stay within the model's context${kept ? "; the latest turn is kept as it was" : ""}.`;
 
+/**
+ * @ensures shown: implies(resets !== undefined, result.includes(resets ?? ""))
+ */
 const modelCreditsSpent = ({ resets }: { resets?: string }) =>
   `Your Tauric AI credits for today are spent${resets ? `; they reset at ${resets}` : ""}.`;
 
+/**
+ * @requires Number.isSafeInteger(line) && line >= 0
+ * @ensures end: implies(line === 0, result.includes("its last line is incomplete"))
+ * @ensures line: implies(line !== 0, result.includes("line " + String(line)))
+ */
 const syncCopyDamaged = ({ id, line }: { id: string; line: number }) =>
   `Session ${id} in your Tauric account is not one this version can read (${line ? `line ${line}` : "its last line is incomplete"}). Nothing was kept.`;
 
+/**
+ * @ensures shown: implies(code !== undefined, result.includes(code ?? ""))
+ */
 const signinNotCompleted = ({ code }: { code?: string }) =>
   `ChatGPT sign-in was not completed${code ? ` (${code})` : ""}.`;
 
+/**
+ * @ensures reason: result.includes(reason)
+ * @ensures shown: implies(now !== undefined, result.includes(now ?? ""))
+ */
 const sessionRouteUnusable = ({ was, reason, now }: { was: string; reason: string; now?: string }) =>
   `the session ran on ${was}, which cannot be used now${reason ? ` (${reason})` : ""}${now ? `; it continues on ${now}` : ""}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures counted: result.includes(String(count))
+ */
 const toolPlan = ({ count }: { count: number }) => `plan: ${count} steps`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result === "asked 1 question")
+ * @ensures many: implies(count !== 1, result.endsWith(" questions"))
+ */
 const toolAsked = ({ count }: { count: number }) =>
   count === 1 ? "asked 1 question" : `asked ${count} questions`;
 
+/**
+ * @requires Number.isSafeInteger(entries) && entries >= 0 && entries !== 1
+ * @ensures counted: result.includes(String(entries))
+ */
 const toolRecalled = ({ entries }: { entries: number }) => `${entries} past entries`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures counted: result.includes(String(count))
+ */
 const toolBars = ({
   count,
   through,
@@ -152,39 +254,104 @@ const toolBars = ({
   interval?: string;
 }) => `${count} ${interval} bars to ${through}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures counted: result.includes(String(count))
+ */
 const toolRates = ({ count, through }: { count: number; through: string }) =>
   `${count} reference rates to ${through}`;
 
+/**
+ * @requires count === undefined || (Number.isSafeInteger(count) && count >= 0)
+ * @ensures none: implies(count === undefined, result === "snapshot")
+ * @ensures one: implies(count === 1, result === "1 row")
+ */
 const toolMarket = ({ count }: { count?: number }) =>
   count === undefined ? "snapshot" : `${count} row${count === 1 ? "" : "s"}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result.startsWith("1 instrument") && !result.includes("instruments"))
+ * @ensures many: implies(count !== 1, result.startsWith(String(count) + " instruments"))
+ */
 const toolInstruments = ({ count }: { count: number }) => `${count} instrument${count === 1 ? "" : "s"}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result.startsWith("1 period") && !result.includes("periods"))
+ * @ensures many: implies(count !== 1, result.startsWith(String(count) + " periods"))
+ */
 const toolStatement = ({ count }: { count: number }) => `${count} period${count === 1 ? "" : "s"}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result.startsWith("1 filing") && !result.includes("filings"))
+ * @ensures many: implies(count !== 1, result.startsWith(String(count) + " filings"))
+ */
 const toolFilings = ({ count }: { count: number }) => `${count} filing${count === 1 ? "" : "s"}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result.startsWith("1 article") && !result.includes("articles"))
+ * @ensures many: implies(count !== 1, result.startsWith(String(count) + " articles"))
+ * @ensures more: result.endsWith(" (more exist)") === more
+ */
 const toolArticles = ({ count, more }: { count: number; more: boolean }) =>
   `${count} article${count === 1 ? "" : "s"}${more ? " (more exist)" : ""}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result.startsWith("1 corporate action") && !result.includes("corporate actions"))
+ * @ensures many: implies(count !== 1, result.startsWith(String(count) + " corporate actions"))
+ */
 const toolCorporateActions = ({ count }: { count: number }) =>
   `${count} corporate action${count === 1 ? "" : "s"}`;
 
+/**
+ * @ensures shown: implies(written !== undefined, result.includes(written ?? ""))
+ */
 const toolTauricView = ({ written }: { written?: string }) =>
   `Tauric AI's synthesis${written ? `, written ${written}` : ""}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures counted: result.includes(String(count))
+ */
 const toolHolders = ({ count, quarter }: { count: number; quarter: string }) =>
   `${count} holders, quarter ending ${quarter}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0
+ * @ensures one: implies(count === 1, result.startsWith("1 transaction") && !result.includes("transactions"))
+ * @ensures many: implies(count !== 1, result.startsWith(String(count) + " transactions"))
+ * @ensures more: result.endsWith(" (more exist)") === more
+ */
 const toolInsider = ({ count, more }: { count: number; more: boolean }) =>
   `${count} transaction${count === 1 ? "" : "s"}${more ? " (more exist)" : ""}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures counted: result.includes(String(count))
+ */
 const toolSeriesCandidates = ({ count }: { count: number }) => `${count} candidate series`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures counted: result.includes(String(count))
+ */
 const toolSeries = ({ count, latest }: { count: number; latest: string }) => `${count} periods to ${latest}`;
 
+/**
+ * @requires Number.isSafeInteger(count) && count >= 0 && count !== 1
+ * @ensures none: implies(count === 0, result === "no open markets")
+ * @ensures many: implies(count > 1, result === String(count) + " open markets")
+ */
 const toolMarkets = ({ count }: { count: number }) => (count ? `${count} open markets` : "no open markets");
 
+/**
+ * @ensures detail: result.includes(detail)
+ * @ensures shown: implies(candidates !== undefined, result.includes(candidates ?? ""))
+ */
 const callInvalid = ({
   source,
   detail,
@@ -196,6 +363,9 @@ const callInvalid = ({
 }) =>
   `${source} cannot answer this request as asked: ${detail}${candidates ? ` Candidates: ${candidates}.` : ""}`;
 
+/**
+ * @ensures until: implies(until !== undefined && until !== "", result.includes(" until " + until))
+ */
 const callQuota = ({ source, until }: { source: string; until?: string }) =>
   `${source} is out of quota${until ? ` until ${until}` : ""}; this is not a fact about the market.`;
 
@@ -926,11 +1096,21 @@ event odds from Polymarket; the rest is not available.
     `${source} could not be reached or answered unreadably; this is not a fact about the market. ${detail}`,
 } satisfies Record<string, (params: never) => string>;
 
-/** Bytes as people say them: 1 GB, 1.5 GB, 512 MB. */
+/**
+ * Bytes as people say them: 1 GB, 1.5 GB, 512 MB.
+ *
+ * @requires Number.isFinite(bytes) && bytes >= 0
+ * @ensures small: implies(bytes < 1024, result.endsWith(" bytes"))
+ */
 export function formatBytes(bytes: number): string {
   const units = ["bytes", "KB", "MB", "GB", "TB"];
   let value = bytes;
   let unit = 0;
+  /**
+   * @invariant Number.isInteger(unit) && 0 <= unit && unit <= 4 && 0 <= value
+   * @invariant implies(bytes < 1024, unit === 0 && value === bytes)
+   * @decreases 4 - unit
+   */
   while (value >= 1024 && unit < units.length - 1) {
     value /= 1024;
     unit++;
@@ -940,7 +1120,12 @@ export function formatBytes(bytes: number): string {
   return `${shown} ${units[unit]}`;
 }
 
-/** A length of time as people read it: "41s", "8m 41s", "1h 2m". */
+/**
+ * A length of time as people read it: "41s", "8m 41s", "1h 2m".
+ *
+ * @requires ms <= 1e12
+ * @ensures seconds: implies(ms < 59000, result.endsWith("s"))
+ */
 function duration(ms: NonNegativeInteger): string {
   const seconds = Math.round(ms / 1_000);
   if (seconds < 60) return `${seconds}s`;
@@ -949,7 +1134,12 @@ function duration(ms: NonNegativeInteger): string {
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
-/** A token count as people read it: "850", "12.4k", "296k", "1.2M". */
+/**
+ * A token count as people read it: "850", "12.4k", "296k", "1.2M".
+ *
+ * @requires count <= 1e12
+ * @ensures small: implies(count < 1000, result === String(count))
+ */
 function tokens(count: NonNegativeInteger): string {
   if (count < 1_000) return String(count);
   if (count < 100_000) return `${(count / 1_000).toFixed(1).replace(/\.0$/, "")}k`;

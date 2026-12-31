@@ -170,10 +170,21 @@ export function amount(value: number | null | undefined): string {
   return value.toLocaleString("en-US", { maximumFractionDigits: 20 });
 }
 
-/** How many of `rows`, in the order given (most wanted first), fit in `room` characters, whole. */
+/**
+ * How many of `rows`, in the order given (most wanted first), fit in `room` characters, whole.
+ *
+ * @requires room <= 1e12
+ * @ensures within: 0 <= result && result <= rows.length
+ * @ensures noRoom: implies(room <= 0, result === 0)
+ */
 export function fitting(rows: readonly string[], room: number): number {
   let used = 0;
   let count = 0;
+  /**
+   * @invariant 0 <= i && i <= rows.length && count === i && implies(room <= 0, count === 0)
+   * @invariant 0 <= used && used <= Math.max(0, room)
+   * @decreases rows.length - i
+   */
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i] as string;
     if (used + row.length + 1 > room) break;

@@ -107,7 +107,12 @@ export function fromBars(bars: z.output<typeof BARS>): Prepared {
   };
 }
 
-/** That the source marks a series' history incomplete, and why when it says. */
+/**
+ * That the source marks a series' history incomplete, and why when it says.
+ *
+ * @ensures note: result.length === (complete === false ? 1 : 0)
+ * @ensures named: result.every((note) => note.startsWith(label))
+ */
 function incomplete(label: string, complete: boolean | null, because?: string): string[] {
   return complete === false
     ? [`${label}: the source marks this history incomplete${because ? ` (${because})` : ""}`]

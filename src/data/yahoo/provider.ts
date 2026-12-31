@@ -42,6 +42,10 @@ const VENUES: Record<string, { spell: (symbol: string) => string; venues: readon
   XASX: { spell: (s) => `${s}.AX`, venues: ["ASX"] },
 };
 
+/**
+ * @ensures dashes: !result.includes(".")
+ * @ensures length: result.length === symbol.length
+ */
 function us(symbol: string): string {
   return symbol.replaceAll(".", "-");
 }

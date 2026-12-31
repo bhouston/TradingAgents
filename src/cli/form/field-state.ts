@@ -19,6 +19,9 @@ type FieldResult =
 
 const DOT = String.fromCodePoint(0x2022);
 
+/**
+ * @ensures end: result.kind === kind && result.line.value === value && result.line.cursor === value.length
+ */
 export function openField(kind: FieldState["kind"], value = ""): FieldState {
   return { kind, line: { value, cursor: value.length } };
 }

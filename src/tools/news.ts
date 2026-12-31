@@ -28,7 +28,12 @@ const instantAt = (edge: "start" | "end") =>
       value.length === 10 ? `${value}${edge === "start" ? "T00:00:00Z" : "T23:59:59.999Z"}` : value,
     );
 
-/** An article's time as both views write it: a time other than its publication says what it is. */
+/**
+ * An article's time as both views write it: a time other than its publication says what it is.
+ *
+ * @ensures time: result.startsWith(article.published_at ?? "undated")
+ * @ensures published: implies(article.time_kind === "published" || article.time_kind === null, result === (article.published_at ?? "undated"))
+ */
 function timeOf(article: { published_at: string | null; time_kind: string | null }): string {
   const kind =
     article.time_kind && article.time_kind !== "published"
@@ -269,7 +274,12 @@ export function articleTool(news: News) {
   });
 }
 
-/** Which instruments an item is about, when the article says. */
+/**
+ * Which instruments an item is about, when the article says.
+ *
+ * @ensures none: implies(instruments.length === 0, result === "")
+ * @ensures some: implies(instruments.length > 0, result.startsWith(" [about ") && result.endsWith("]"))
+ */
 function about(instruments: readonly string[]): string {
   return instruments.length ? ` [about ${instruments.join(", ")}]` : "";
 }

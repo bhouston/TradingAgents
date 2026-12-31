@@ -181,6 +181,9 @@ function mostCommon(values: readonly string[]): string | null {
   return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
+/**
+ * @ensures sameDay: implies(from.slice(0, 10) === to.slice(0, 10), result === 0 || Number.isNaN(result))
+ */
 function days(from: string, to: string): number {
   return daysBetween(from.slice(0, 10), to.slice(0, 10));
 }

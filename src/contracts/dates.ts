@@ -40,19 +40,33 @@ export function addDays(date: string, days: number): string {
   return dayOf(day);
 }
 
-/** Whole days from `from` to `to`. */
+/**
+ * Whole days from `from` to `to`.
+ *
+ * @ensures sameDay: implies(from === to, result === 0 || Number.isNaN(result))
+ */
 export function daysBetween(from: string, to: string): number {
   return (new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86_400_000;
 }
 
-/** The earlier of two dates; the bound a caller gave never moves later. */
+/**
+ * The earlier of two dates; the bound a caller gave never moves later.
+ *
+ * @ensures oneOf: result === a || result === b
+ * @ensures present: (result === undefined) === (a === undefined && b === undefined)
+ * @ensures notLater: (a === undefined || result !== undefined && result <= a) && (b === undefined || result !== undefined && result <= b)
+ */
 export function earlierDate(a: string | undefined, b: string | undefined): string | undefined {
   if (a === undefined) return b;
   if (b === undefined) return a;
   return a <= b ? a : b;
 }
 
-/** Milliseconds of an ISO date or instant (a date is its midnight, UTC). */
+/**
+ * Milliseconds of an ISO date or instant (a date is its midnight, UTC).
+ *
+ * @ensures instant: implies(value.length !== 10, Object.is(result, new Date(value).getTime()))
+ */
 export function msOf(value: string): number {
   return new Date(value.length === 10 ? `${value}T00:00:00Z` : value).getTime();
 }

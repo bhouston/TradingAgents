@@ -197,6 +197,9 @@ async function userFiles<T>(
   return found;
 }
 
+/**
+ * @ensures plain: implies(/^[a-z0-9_-]*$/.test(text), result === text)
+ */
 function escapePattern(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

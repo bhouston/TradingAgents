@@ -515,7 +515,12 @@ export class TurnRuntime {
   }
 }
 
-/** Why a run that ended wrote no report: cut at the output limit, out of time at the wall, or empty. */
+/**
+ * Why a run that ended wrote no report: cut at the output limit, out of time at the wall, or empty.
+ *
+ * @ensures cut: implies(outcome.finish === "length", result === "run.noReportCut")
+ * @ensures time: (result === "run.noReportTime") === (outcome.finish === undefined)
+ */
 function noReportReason(outcome: {
   finish?: FinishReason;
 }): "run.noReportCut" | "run.noReportTime" | "run.noReportEmpty" {

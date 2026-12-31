@@ -103,7 +103,11 @@ export function quoteTool(quotes: Quotes) {
   });
 }
 
-/** The day a quote is of: its session's, or for one quoted around the clock (FX, crypto), its time's. */
+/**
+ * The day a quote is of: its session's, or for one quoted around the clock (FX, crypto), its time's.
+ *
+ * @ensures session: implies(quote.session_date !== null && quote.session_date !== undefined, result === quote.session_date)
+ */
 function dateOf(quote: Quote): string | undefined {
   return quote.session_date ?? quote.price_time?.slice(0, 10) ?? undefined;
 }

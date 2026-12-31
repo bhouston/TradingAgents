@@ -341,7 +341,11 @@ function BlockView({ block, columns }: { block: Block; columns: number }) {
   return block.gap ? <Box marginTop={block.gap}>{body}</Box> : body;
 }
 
-/** A finished row's mark: a check, or a cross when it failed (ASCII stand-ins where needed). */
+/**
+ * A finished row's mark: a check, or a cross when it failed (ASCII stand-ins where needed).
+ *
+ * @ensures ascii: implies(!unicode, result === "x" || result === "+")
+ */
 function mark(failed: boolean, unicode: boolean): string {
   if (!unicode) return failed ? "x" : "+";
   return failed ? "✗" : "✓";
@@ -403,6 +407,8 @@ type LiveLine = {
 /**
  * Most rows of the thinking under way the live region shows (its last ones): a third of the window, at least six.
  * When it ends, the scrollback keeps its first and last lines.
+ *
+ * @ensures least: Number.isNaN(rows) || result >= 6
  */
 function liveThinkingRows(rows: number): number {
   return Math.max(6, Math.floor(rows / 3));
@@ -436,7 +442,12 @@ function runningLine(
   };
 }
 
-/** A time worth showing on a running row: from a second on. */
+/**
+ * A time worth showing on a running row: from a second on.
+ *
+ * @requires Math.abs(startedAt) <= 4e15 && Math.abs(now) <= 4e15 && Math.abs(now - startedAt) <= 1e12
+ * @ensures shown: (result === "") === now - startedAt < 1_000
+ */
 function runningFor(startedAt: int, now: int): string {
   const ms = now - startedAt;
   return ms >= 1_000 ? shortDuration(ms) : "";

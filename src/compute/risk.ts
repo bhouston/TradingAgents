@@ -296,13 +296,29 @@ function windowReturns(dates: readonly string[], closes: readonly number[]): Win
   });
 }
 
-/** The last date on or before `start`; none when the series starts after it. */
+/**
+ * The last date on or before `start`; none when the series starts after it.
+ *
+ * @ensures inside: implies(result !== undefined, 0 <= result && result < dates.length && dates[result] <= start)
+ * @ensures lastOne: dates.every((date, i) => implies(i > (result ?? -1), date > start))
+ */
 function baseIndex(dates: readonly string[], start: string): number | undefined {
+  /**
+   * @invariant -1 <= i && i < dates.length
+   * @invariant dates.every((date, k) => implies(k > i, date > start))
+   * @decreases i + 1
+   */
   for (let i = dates.length - 1; i >= 0; i--) if ((dates[i] as string) <= start) return i;
   return undefined;
 }
 
-/** The deepest fall from a running peak (a negative fraction), and the first close back at or above that peak. */
+/**
+ * The deepest fall from a running peak (a negative fraction), and the first close back at or above that peak.
+ *
+ * @requires dates.length === closes.length && closes.length > 0
+ * @ensures fall: implies(result !== null, result.depth < 0)
+ * @ensures onDates: implies(result !== null, dates.includes(result.peak) && dates.includes(result.trough))
+ */
 function drawdown(
   dates: readonly string[],
   closes: readonly number[],
@@ -311,6 +327,14 @@ function drawdown(
   let depth = 0;
   let top = 0;
   let trough = 0;
+  /**
+   * @invariant 0 <= i && i <= closes.length
+   * @invariant Number.isInteger(peak) && 0 <= peak && peak < closes.length
+   * @invariant depth <= 0
+   * @invariant Number.isInteger(top) && 0 <= top && top < closes.length
+   * @invariant Number.isInteger(trough) && 0 <= trough && trough < closes.length
+   * @decreases closes.length - i
+   */
   for (let i = 0; i < closes.length; i++) {
     const close = closes[i] as number;
     if (close > (closes[peak] as number)) peak = i;
@@ -333,8 +357,18 @@ function drawdown(
   };
 }
 
+/**
+ * @requires values.length > 0
+ * @ensures sameSign: implies(values.every((value) => value >= 0), result >= 0)
+ */
 function mean(values: readonly number[]): number {
-  return values.reduce((a, b) => a + b, 0) / values.length;
+  return (
+    values.reduce(
+      /** @invariant implies(values.every((value) => value >= 0), a >= 0) */
+      (a, b) => a + b,
+      0,
+    ) / values.length
+  );
 }
 
 function deviation(values: readonly number[]): number {
@@ -342,6 +376,9 @@ function deviation(values: readonly number[]): number {
   return Math.sqrt(values.reduce((a, b) => a + (b - m) ** 2, 0) / (values.length - 1));
 }
 
+/**
+ * @ensures sameDay: implies(from === to, result === 0 || Number.isNaN(result))
+ */
 function days(from: string, to: string): number {
   return (new Date(`${to}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86_400_000;
 }
@@ -350,6 +387,9 @@ function iso(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/**
+ * @ensures percent: result.endsWith("%")
+ */
 function pct(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
 }

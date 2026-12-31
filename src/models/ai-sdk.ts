@@ -388,6 +388,9 @@ function toModelMessage(message: Message): ModelMessage {
   }
 }
 
+/**
+ * @ensures known: result === reason || result === "other"
+ */
 function finishReason(reason: string): FinishReason {
   switch (reason) {
     case "stop":

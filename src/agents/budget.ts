@@ -29,6 +29,10 @@ export function requestChars(
  * Tokens a request is expected to need, its output included. From a measurement, characters added
  * since count at CONTEXT.charsPerToken and characters removed since (results set aside) at
  * CONTEXT.savedCharsPerToken, so neither is understated.
+ *
+ * @requires chars <= 1e9 && maxOutputTokens <= 1e9
+ * @requires last === undefined || (Number.isSafeInteger(last.chars) && 0 <= last.chars && last.chars <= 1e9 && Number.isSafeInteger(last.inputTokens) && 0 <= last.inputTokens && last.inputTokens <= 1e9)
+ * @ensures room: implies(last === undefined, result >= maxOutputTokens)
  */
 export function estimateTokens(
   chars: NonNegativeInteger,

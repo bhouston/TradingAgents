@@ -119,6 +119,9 @@ type Step = {
  * The cache key of an agent's runs in a session: the main agent's is the session's own, as its
  * conversation grows turn by turn; each sub-agent's system prompt and tools are the same each time, and
  * differ from every other agent's, so each sub-agent has its own.
+ *
+ * @ensures main: implies(subAgent === undefined, result === session)
+ * @ensures own: implies(subAgent !== undefined && subAgent !== "", result === session + ":" + subAgent)
  */
 export function cacheKeyOf(session: string, subAgent?: string): string {
   return subAgent ? `${session}:${subAgent}` : session;
@@ -381,6 +384,11 @@ function answerOf(messages: readonly Message[], registry: Pick<ToolRegistry, "ki
 /**
  * The output a step may write: the spec's limit, at most the final step's own on a final step, and
  * at most a quarter of the context window when there is one.
+ *
+ * @requires spec.finalOutputTokens === undefined || Number.isSafeInteger(spec.finalOutputTokens)
+ * @requires spec.maxOutputTokens === undefined || Number.isSafeInteger(spec.maxOutputTokens)
+ * @ensures some: implies(window !== undefined, result !== undefined)
+ * @ensures unlimited: implies(!final && window === undefined, result === spec.maxOutputTokens)
  */
 function outputLimit(spec: AgentSpec, final: boolean, window: int | undefined): number | undefined {
   const finalTokens = spec.finalOutputTokens ?? MODEL.finalOutputTokens;
@@ -390,6 +398,11 @@ function outputLimit(spec: AgentSpec, final: boolean, window: int | undefined): 
   return limit;
 }
 
+/**
+ * @ensures steps: (result === "steps") === step >= caps.steps
+ * @ensures unlimited: implies(step < caps.steps && caps.tokens === undefined && caps.turnTokens === undefined && caps.timeMs === undefined, result === undefined)
+ * @ensures time: implies(result === "time", caps.timeMs !== undefined && elapsedMs >= caps.timeMs)
+ */
 function capReached(
   caps: Caps,
   step: number,

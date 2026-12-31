@@ -122,6 +122,9 @@ async function breakStale(path: string, token: string): Promise<string | undefin
   return undefined;
 }
 
+/**
+ * @ensures named: (result.heldBy === undefined) === (holder === undefined)
+ */
 function heldBy(holder: Holder | undefined): { heldBy?: { pid: number; host: string } } {
   return holder ? { heldBy: { pid: holder.pid, host: holder.host } } : {};
 }

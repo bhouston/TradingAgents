@@ -155,6 +155,11 @@ const SECTION = z.object({
  */
 const FROM = /^(?:([^\s:]+):)?(\d+)$/;
 
+/**
+ * @requires Number.isSafeInteger(skip) && skip >= 0
+ * @ensures first: implies(cursor === undefined, result === String(skip))
+ * @ensures later: implies(cursor !== undefined && cursor !== "", result === cursor + ":" + skip)
+ */
 function continueFrom(cursor: string | undefined, skip: number): string {
   return cursor ? `${cursor}:${skip}` : String(skip);
 }

@@ -259,7 +259,12 @@ export const DEFAULT_LIMITS: Limits = {
 /** An agent's name, as agent files write it. */
 export const AGENT_NAME_PATTERN = /^[a-z][a-z0-9_-]{1,39}$/;
 
-/** Of a question's time limit, what is kept for its final answer: the grace period, or a quarter of it. */
+/**
+ * Of a question's time limit, what is kept for its final answer: the grace period, or a quarter of it.
+ *
+ * @ensures atMost: result <= 120000 || Number.isNaN(result)
+ * @ensures none: implies(limits.question.timeMs === undefined, result === 0)
+ */
 export function questionReserve(limits: Limits): number {
   return Math.floor(Math.min(MODEL.finalGraceMs, (limits.question.timeMs ?? 0) / 4));
 }

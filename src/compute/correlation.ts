@@ -54,9 +54,17 @@ export function correlate(
   };
 }
 
-const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
+/**
+ * @requires values.length > 0 && values.every((value) => value >= 0)
+ * @ensures least: result >= 0
+ */
+const mean = (values: number[]) => values.reduce(/** @invariant a >= 0 */ (a, b) => a + b, 0) / values.length;
 
-/** Whether every value is the same one: told from the values, as their mean can round away from them. */
+/**
+ * Whether every value is the same one: told from the values, as their mean can round away from them.
+ *
+ * @ensures same: result === values.every((value) => value === values[0])
+ */
 const flat = (values: number[]) => values.every((value) => value === values[0]);
 
 function pearson(xs: number[], ys: number[]): number | null {

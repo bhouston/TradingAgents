@@ -381,6 +381,11 @@ export function compsTool(profiles: Profiles) {
   });
 }
 
+/**
+ * @requires sorted.length >= 1
+ * @ensures single: implies(sorted.length === 1, Object.is(result, sorted[0]))
+ * @ensures odd: implies(sorted.length === 3, Object.is(result, sorted[1]))
+ */
 function middle(sorted: number[]): number {
   const half = Math.floor(sorted.length / 2);
   return sorted.length % 2

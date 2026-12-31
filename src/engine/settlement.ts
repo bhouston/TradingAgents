@@ -144,7 +144,12 @@ function closeOf(date: string): number {
   return closesEarly(year, month, day) ? close - 3 * 3_600_000 : close;
 }
 
-/** Whether the exchange closes early on a day that it trades. */
+/**
+ * Whether the exchange closes early on a day that it trades.
+ *
+ * @ensures fixed: implies((month === 7 && day === 3) || (month === 12 && day === 24), result)
+ * @ensures only: implies(month !== 7 && month !== 11 && month !== 12, !result)
+ */
 function closesEarly(year: int, month: int, day: int): boolean {
   if ((month === 7 && day === 3) || (month === 12 && day === 24)) return true;
   if (month !== 11) return false;

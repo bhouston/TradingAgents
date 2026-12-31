@@ -143,6 +143,11 @@ function within(state: PickerState): PickerState {
 /**
  * The first of `count` matches to show with `selected` in view: `offset` when it already holds it, else
  * moved just enough.
+ *
+ * @requires 0 <= count && count <= 1e9 && 0 <= selected && selected < Math.max(1, count)
+ * @requires 0 <= offset && offset <= 1e9
+ * @ensures shown: result <= selected && selected < result + PICKER_ROWS
+ * @ensures full: result === 0 || result + PICKER_ROWS <= count
  */
 function offsetFor(count: int, selected: int, offset: int): number {
   let first = Math.min(offset, selected);

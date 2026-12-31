@@ -26,6 +26,10 @@ const DIFFERENCES: Record<string, string> = {
 /** Months between a period and the one before it, by period kind; others use the observation before. */
 const PERIOD_MONTHS: Record<string, number> = { month: 1, quarter: 3, half_year: 6, year: 12 };
 
+/**
+ * @ensures plain: implies(!key.startsWith("series:"), result === key)
+ * @ensures prefix: implies(key.startsWith("series:"), key === `series:${result}`)
+ */
 const bare = (key: string) => key.replace(/^series:/, "");
 
 function describe(meta: Meta): string {
