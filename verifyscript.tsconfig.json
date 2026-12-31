@@ -1,0 +1,30 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["src"],
+  "exclude": [
+    "src/cli/ChatApp.tsx",
+    "src/cli/commands.ts",
+    "src/cli/interactive.tsx",
+    "src/cli/main.tsx",
+    "src/cli/startup.ts",
+    "src/cli/subcommands.ts",
+    "src/cli/report/pdf.ts",
+    "src/cli/setup/setup-actions.ts",
+    "src/cli/setup/setup-flows.ts",
+    "src/cli/setup/switching.ts",
+    "src/data/tauric/applications.ts",
+    "src/data/tauric/client.ts",
+    "src/data/tauric/markets.ts",
+    "src/data/tauric/provider.ts",
+    "src/data/tauric/transport.ts",
+    "src/engine/factory.ts",
+    "src/engine/index.ts",
+    "src/models/catalog.ts",
+    "src/models/chatgpt-auth.ts",
+    "src/models/chatgpt.ts",
+    "src/models/hosted.ts",
+    "src/models/model-default.ts",
+    "src/models/providers.ts"
+  ]
+}

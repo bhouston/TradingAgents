@@ -20,7 +20,8 @@
     "compile": "npm run build && bun scripts/compile.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p scripts/tsconfig.json",
     "lint": "biome check .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "verify": "vsc"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
@@ -29,8 +30,10 @@
     "@types/pdfkit": "0.17.7",
     "@types/react": "19.3.3",
     "@types/semver": "7.8.0",
+    "@verifyscript/core": "0.0.24",
     "bun": "1.4.5",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "verifyscript": "0.0.24"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.119",
