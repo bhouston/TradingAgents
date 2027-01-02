@@ -30,10 +30,10 @@
     "@types/pdfkit": "0.17.7",
     "@types/react": "19.3.3",
     "@types/semver": "7.8.0",
-    "@verifyscript/core": "0.0.24",
+    "@verifyscript/core": "0.0.26",
     "bun": "1.4.5",
     "typescript": "7.0.2",
-    "verifyscript": "0.0.24"
+    "verifyscript": "0.0.26"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.119",
